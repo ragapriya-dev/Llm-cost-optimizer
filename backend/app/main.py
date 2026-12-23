@@ -2,9 +2,10 @@
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 
+from app.api.health import health_router
 from app.config import get_settings
+from app.core.errors import register_exception_handlers
 from app.routers.api import router
 
 settings = get_settings()
@@ -16,6 +17,8 @@ app = FastAPI(
     docs_url="/docs" if settings.environment != "production" else None,
     redoc_url=None,
 )
+
+register_exception_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,
@@ -35,13 +38,6 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 
-@app.exception_handler(Exception)
-async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-    # Never leak stack traces or environment secrets to clients.
-    return JSONResponse(
-        status_code=500,
-        content={"detail": "An unexpected server error occurred. Please try again."},
-    )
-
-
+app.include_router(health_router)
 app.include_router(router)
+

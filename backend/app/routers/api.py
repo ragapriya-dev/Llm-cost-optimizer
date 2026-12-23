@@ -60,28 +60,6 @@ def _client_ip(request: Request, settings: Settings) -> str:
     return request.client.host if request.client else "unknown"
 
 
-@router.get("/api/health")
-def health_check(
-    settings: Settings = Depends(get_settings),
-    spend_guard: DailySpendGuard = Depends(get_spend_guard),
-) -> dict:
-    """Service health and integration readiness (never exposes secret values)."""
-    return {
-        "status": "ok",
-        "service": "meterline-api",
-        "environment": settings.environment,
-        "catalog_verification_date": VERIFICATION_DATE,
-        "integrations": {
-            "ai_intake_configured": settings.ai_configured,
-            "ai_provider": settings.ai_provider,
-            "ai_model": settings.ai_model,
-            "supabase_configured": settings.supabase_configured,
-            "email_configured": settings.email_configured,
-        },
-        "ai_spend_guard": spend_guard.snapshot(),
-    }
-
-
 @router.get("/api/catalog")
 def get_catalog() -> dict:
     """Return all supported providers, models, pricing, and tier evidence."""
