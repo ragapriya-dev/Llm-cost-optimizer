@@ -155,7 +155,7 @@ export const LandingPage: React.FC = () => {
     <div className="bg-navy-bg text-content-primary">
       {/* 1. HERO SECTION */}
       <section className="hero-mesh border-b border-navy-border">
-        <Container className="py-16 sm:py-22 lg:py-24">
+        <Container className="py-16 sm:py-20 lg:py-24">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="animate-fade-up lg:col-span-7">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand-violet/35 bg-brand-violet/10 px-3.5 py-1.5 text-xs font-semibold text-content-primary">
