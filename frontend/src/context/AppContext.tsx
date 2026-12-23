@@ -2,13 +2,18 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import type { CatalogResponse, DraftState, OptimizationResponse, WorkloadLine } from "../types/api";
 import { api } from "../lib/api";
 import { clearDraft, getInitialDraft, loadDraft, saveDraft } from "../lib/storage";
+import { VERIFIED_CATALOG } from "../data/verifiedCatalog";
+
+export type DataSourceMode = "api" | "local_snapshot";
 
 interface AppContextValue {
   catalog: CatalogResponse | null;
   catalogLoading: boolean;
   catalogError: string | null;
+  catalogSource: DataSourceMode;
   reloadCatalog: () => void;
   draft: DraftState;
+  lastSavedAt: string | null;
   setWorkloads: (workloads: WorkloadLine[], source?: "manual" | "ai") => void;
   applyAIDraft: (payload: {
     workloads: WorkloadLine[];
@@ -22,7 +27,8 @@ interface AppContextValue {
   confirmReview: () => void;
   resetDraft: () => void;
   lastResult: OptimizationResponse | null;
-  setLastResult: (res: OptimizationResponse | null) => void;
+  calculationSource: DataSourceMode | null;
+  setLastResult: (res: OptimizationResponse | null, source?: DataSourceMode) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -31,8 +37,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
   const [catalogLoading, setCatalogLoading] = useState<boolean>(true);
   const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogSource, setCatalogSource] = useState<DataSourceMode>("api");
   const [draft, setDraft] = useState<DraftState>(() => loadDraft());
-  const [lastResult, setLastResult] = useState<OptimizationResponse | null>(null);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [lastResult, setLastResultState] = useState<OptimizationResponse | null>(null);
+  const [calculationSource, setCalculationSource] = useState<DataSourceMode | null>(null);
+
+  const setLastResult = useCallback((res: OptimizationResponse | null, source?: DataSourceMode) => {
+    setLastResultState(res);
+    setCalculationSource(res ? source ?? "api" : null);
+  }, []);
 
   const reloadCatalog = useCallback(() => {
     setCatalogLoading(true);
@@ -41,10 +55,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .getCatalog()
       .then((data) => {
         setCatalog(data);
+        setCatalogSource("api");
         setCatalogLoading(false);
       })
-      .catch((err: unknown) => {
-        setCatalogError(err instanceof Error ? err.message : "Failed to load model catalog.");
+      .catch(() => {
+        // Honest fallback: use verified bundled snapshot so Phase 2 calculator remains functional offline.
+        setCatalog(VERIFIED_CATALOG);
+        setCatalogSource("local_snapshot");
+        setCatalogError(null);
         setCatalogLoading(false);
       });
   }, []);
@@ -55,6 +73,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     saveDraft(draft);
+    setLastSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
   }, [draft]);
 
   const setWorkloads = useCallback((workloads: WorkloadLine[], source: "manual" | "ai" = "manual") => {
@@ -83,7 +102,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
       setLastResult(null);
     },
-    []
+    [setLastResult]
   );
 
   const updateWorkload = useCallback(
@@ -138,7 +157,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     clearDraft();
     setDraft(getInitialDraft());
     setLastResult(null);
-  }, []);
+  }, [setLastResult]);
 
   return (
     <AppContext.Provider
@@ -146,8 +165,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         catalog,
         catalogLoading,
         catalogError,
+        catalogSource,
         reloadCatalog,
         draft,
+        lastSavedAt,
         setWorkloads,
         applyAIDraft,
         updateWorkload,
@@ -156,6 +177,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         confirmReview,
         resetDraft,
         lastResult,
+        calculationSource,
         setLastResult,
       }}
     >

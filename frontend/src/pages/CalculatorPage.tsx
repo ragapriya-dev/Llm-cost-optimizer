@@ -7,13 +7,13 @@ import { StatusBanner, StepProgress } from "../components/StatusBadges";
 import { AddWorkloadButton, WorkloadEditorCard, validateWorkloads } from "../components/WorkloadEditorCard";
 
 export const CalculatorPage: React.FC = () => {
-  const { catalog, catalogLoading, catalogError, reloadCatalog, draft, updateWorkload, addWorkload, removeWorkload, resetDraft } = useApp();
+  const { catalog, catalogLoading, catalogError, catalogSource, reloadCatalog, draft, lastSavedAt, updateWorkload, addWorkload, removeWorkload, resetDraft } = useApp();
   const [errors, setErrors] = useState<Record<string, Record<string, string>>>({});
   const navigate = useNavigate();
 
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
-    const validation = validateWorkloads(draft.workloads);
+    const validation = validateWorkloads(draft.workloads, catalog?.models ?? []);
     setErrors(validation);
     if (Object.keys(validation).length > 0) return;
     navigate("/review");
@@ -29,6 +29,11 @@ export const CalculatorPage: React.FC = () => {
           <p className="mt-2 max-w-2xl text-content-muted">
             Add every production LLM workload line. Drafts save automatically to your browser so you never lose input when navigating or reloading.
           </p>
+          {lastSavedAt && (
+            <p className="mt-1.5 font-mono text-[11px] text-savings">
+              Draft saved locally • {lastSavedAt}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/intake" className="btn-secondary !py-2 !text-xs">
@@ -55,6 +60,14 @@ export const CalculatorPage: React.FC = () => {
             Retry
           </button>
         </StatusBanner>
+      )}
+
+      {!catalogLoading && catalog && catalogSource === "local_snapshot" && (
+        <div className="mb-5">
+          <StatusBanner tone="info" title="Using bundled verified pricing snapshot">
+            Backend API was unreachable, so Meterline loaded the verified {catalog.verification_date} pricing snapshot locally. Calculations remain 100% deterministic.
+          </StatusBanner>
+        </div>
       )}
 
       {!catalogLoading && catalog && (

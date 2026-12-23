@@ -286,7 +286,8 @@ describe("Meterline frontend", () => {
       </AppProvider>
     );
 
-    expect(await screen.findByText(/Meterline Committed Capacity/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Request Committed Pricing/i)).toBeInTheDocument();
+    expect(screen.getByText(/Optional: Meterline Committed Capacity/i)).toBeInTheDocument();
     unmount();
 
     // Now test low-savings honest path (<$50/mo)

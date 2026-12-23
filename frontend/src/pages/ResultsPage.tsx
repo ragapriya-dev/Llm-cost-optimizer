@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { api, ApiError } from "../lib/api";
+import { optimizeWorkloadsLocal } from "../utils/costEngine";
 import { formatInt, formatQuality, formatTaskType, formatUsd } from "../lib/constants";
 import { StatusBanner, StepProgress } from "../components/StatusBadges";
 import { SavingsCharts } from "../components/SavingsCharts";
@@ -19,7 +20,7 @@ import { EmailCaptureCard, PriceAlertCard } from "../components/LeadAndAlertForm
 import { StatsCard } from "../components/StatsCard";
 
 export const ResultsPage: React.FC = () => {
-  const { draft, lastResult, setLastResult } = useApp();
+  const { draft, lastResult, calculationSource, setLastResult } = useApp();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shareLoading, setShareLoading] = useState(false);
@@ -34,8 +35,14 @@ export const ResultsPage: React.FC = () => {
       setError(null);
       api
         .optimize(draft.workloads)
-        .then((res) => setLastResult(res))
-        .catch((err) => setError(err instanceof ApiError ? err.message : "Could not calculate results."))
+        .then((res) => setLastResult(res, "api"))
+        .catch((err) => {
+          if (err instanceof ApiError && err.status === 0) {
+            setLastResult(optimizeWorkloadsLocal(draft.workloads), "local_snapshot");
+          } else {
+            setError(err instanceof ApiError ? err.message : "Could not calculate results.");
+          }
+        })
         .finally(() => setLoading(false));
     }
   }, [lastResult, draft.reviewedConfirmed, draft.workloads, setLastResult]);
@@ -125,6 +132,11 @@ export const ResultsPage: React.FC = () => {
           <h1 className="text-3xl font-bold tracking-tight text-content-primary">Optimization Results</h1>
           <p className="mt-1.5 text-sm text-content-muted">
             Exact deterministic calculation verified against official provider list pricing ({r.catalog_verification_date}).
+            {calculationSource && (
+              <span className="ml-2 inline-flex rounded-md border border-navy-border bg-navy-surface px-2 py-0.5 font-mono text-[10px] font-medium text-brand-cyan">
+                {calculationSource === "api" ? "Backend Decimal engine" : "Local verified snapshot"}
+              </span>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
@@ -176,6 +188,32 @@ export const ResultsPage: React.FC = () => {
         <StatsCard label="Monthly savings" value={formatUsd(r.monthly_savings_usd)} tone="savings" />
         <StatsCard label="Annual savings" value={formatUsd(r.annual_savings_usd, 0)} />
         <StatsCard label="Savings %" value={`${r.savings_pct.toFixed(1)}%`} tone="savings" />
+      </section>
+
+      {/* Meterline Committed-Capacity Summary (always transparently disclosed separately from list levers) */}
+      <section className="surface-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand-cyan">
+            Optional: Meterline Committed Capacity (20% off optimized list spend)
+          </p>
+          <p className="mt-1 text-sm text-content-secondary">
+            Projected spend with committed capacity:{" "}
+            <span className="font-mono font-bold text-savings tabular-nums">
+              {formatUsd(r.meterline_monthly_spend_usd)}/mo
+            </span>{" "}
+            ({formatUsd(r.meterline_additional_savings_usd)}/mo additional illustrative saving).
+          </p>
+          <p className="mt-1 text-xs text-content-muted">{r.meterline_discount_disclosure}</p>
+        </div>
+        <div className="shrink-0 sm:text-right">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-content-muted">
+            Total w/ Meterline
+          </p>
+          <p className="font-mono text-xl font-bold text-savings tabular-nums">
+            {formatUsd(r.total_with_meterline_monthly_savings_usd)}/mo
+          </p>
+          <p className="text-[11px] text-content-muted">combined saving</p>
+        </div>
       </section>
 
       {/* High-savings (> $1,000/mo) Meterline Committed-Capacity Callout */}

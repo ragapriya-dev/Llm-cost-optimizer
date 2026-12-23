@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Calculator, Loader2, Sparkles } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { api, ApiError } from "../lib/api";
+import { optimizeWorkloadsLocal } from "../utils/costEngine";
 import { createDefaultWorkload } from "../lib/constants";
 import { StatusBanner, StepProgress } from "../components/StatusBadges";
 import { AddWorkloadButton, WorkloadEditorCard, validateWorkloads } from "../components/WorkloadEditorCard";
@@ -28,7 +29,7 @@ export const ReviewPage: React.FC = () => {
 
   const handleConfirmAndCalculate = async (e: React.FormEvent) => {
     e.preventDefault();
-    const validation = validateWorkloads(draft.workloads);
+    const validation = validateWorkloads(draft.workloads, catalog?.models ?? []);
     setErrors(validation);
     if (Object.keys(validation).length > 0) return;
 
@@ -37,10 +38,18 @@ export const ReviewPage: React.FC = () => {
     try {
       const result = await api.optimize(draft.workloads);
       confirmReview();
-      setLastResult(result);
+      setLastResult(result, "api");
       navigate("/results");
     } catch (err) {
-      setApiError(err instanceof ApiError ? err.message : "Failed to calculate optimization results.");
+      if (err instanceof ApiError && err.status === 0) {
+        // Backend unreachable: fall back honestly to the identical verified local deterministic engine.
+        const localResult = optimizeWorkloadsLocal(draft.workloads);
+        confirmReview();
+        setLastResult(localResult, "local_snapshot");
+        navigate("/results");
+      } else {
+        setApiError(err instanceof ApiError ? err.message : "Failed to calculate optimization results.");
+      }
     } finally {
       setCalculating(false);
     }
