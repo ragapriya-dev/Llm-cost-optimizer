@@ -1,0 +1,105 @@
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, RotateCcw, Sparkles } from "lucide-react";
+import { useApp } from "../context/AppContext";
+import { createDefaultWorkload } from "../lib/constants";
+import { StatusBanner, StepProgress } from "../components/StatusBadges";
+import { AddWorkloadButton, WorkloadEditorCard, validateWorkloads } from "../components/WorkloadEditorCard";
+
+export const CalculatorPage: React.FC = () => {
+  const { catalog, catalogLoading, catalogError, reloadCatalog, draft, updateWorkload, addWorkload, removeWorkload, resetDraft } = useApp();
+  const [errors, setErrors] = useState<Record<string, Record<string, string>>>({});
+  const navigate = useNavigate();
+
+  const handleContinue = (e: React.FormEvent) => {
+    e.preventDefault();
+    const validation = validateWorkloads(draft.workloads);
+    setErrors(validation);
+    if (Object.keys(validation).length > 0) return;
+    navigate("/review");
+  };
+
+  return (
+    <div>
+      <StepProgress activeStep={1} />
+
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-ink-900">Workload Builder</h1>
+          <p className="mt-2 max-w-2xl text-slate-600">
+            Add every production LLM workload line. Drafts save automatically to your browser so you never lose input when navigating or reloading.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/intake" className="btn-secondary !py-2 !text-xs">
+            <Sparkles className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+            Use AI Intake Instead
+          </Link>
+          <button type="button" onClick={resetDraft} className="btn-secondary !py-2 !text-xs">
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Reset Draft
+          </button>
+        </div>
+      </div>
+
+      {catalogLoading && (
+        <div className="surface-card p-10 text-center text-sm text-slate-500">
+          Loading verified provider pricing catalog...
+        </div>
+      )}
+
+      {!catalogLoading && catalogError && (
+        <StatusBanner tone="error" title="Could not load model catalog">
+          <p>{catalogError}</p>
+          <button type="button" onClick={reloadCatalog} className="btn-secondary mt-3 !py-1.5 !text-xs">
+            Retry
+          </button>
+        </StatusBanner>
+      )}
+
+      {!catalogLoading && catalog && (
+        <form onSubmit={handleContinue} className="space-y-5" noValidate>
+          {draft.workloads.map((w, idx) => (
+            <WorkloadEditorCard
+              key={w.id}
+              workload={w}
+              index={idx}
+              providers={catalog.providers}
+              models={catalog.models}
+              inferredFields={draft.inferredMap[w.id]}
+              inferenceNote={draft.inferenceNotesMap[w.id]}
+              canRemove={draft.workloads.length > 1}
+              onUpdate={(patch, clearField) => {
+                updateWorkload(w.id, patch, clearField);
+                if (errors[w.id]) {
+                  setErrors((prev) => ({ ...prev, [w.id]: {} }));
+                }
+              }}
+              onRemove={() => removeWorkload(w.id)}
+              validationErrors={errors[w.id]}
+            />
+          ))}
+
+          {Object.keys(errors).some((k) => Object.keys(errors[k]).length > 0) && (
+            <StatusBanner tone="error" title="Fix validation errors before continuing">
+              Please check the highlighted numeric fields above. Token counts and requests must be 0 or greater, and percentages must be between 0 and 100.
+            </StatusBanner>
+          )}
+
+          <div className="flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <AddWorkloadButton onClick={() => addWorkload(createDefaultWorkload(draft.workloads.length + 1))} />
+            <div className="flex items-center gap-3">
+              <span className="hidden text-xs text-slate-500 sm:inline">
+                Pricing verified {catalog.verification_date}
+              </span>
+              <button type="submit" className="btn-primary w-full sm:w-auto">
+                Continue to Review
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+};
