@@ -57,8 +57,11 @@ ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.price_alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.llm_daily_spend ENABLE ROW LEVEL SECURITY;
 
--- Explicitly deny anonymous/authenticated direct access to leads, price_alerts, and llm_daily_spend.
+-- Explicitly deny anonymous/authenticated direct access to ALL tables.
 -- All reads/writes go through the authenticated FastAPI backend using the service_role key.
+DROP POLICY IF EXISTS "No public direct access on reports" ON public.reports;
+CREATE POLICY "No public direct access on reports" ON public.reports FOR ALL USING (false);
+
 DROP POLICY IF EXISTS "No public read on leads" ON public.leads;
 CREATE POLICY "No public read on leads" ON public.leads FOR SELECT USING (false);
 

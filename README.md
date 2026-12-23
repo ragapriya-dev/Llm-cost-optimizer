@@ -118,6 +118,7 @@ See [TESTS.md](TESTS.md) for full test coverage details.
 
 ## Documentation
 
+- [docs/DEPLOYMENT_AND_SETUP.md](docs/DEPLOYMENT_AND_SETUP.md) — Supabase SQL setup, RLS, Resend email, Render & Vercel deployment
 - [docs/PHASE1_SUMMARY.md](docs/PHASE1_SUMMARY.md)
 - [ARCHITECTURE.md](ARCHITECTURE.md)
 - [MODEL_TIERS.md](MODEL_TIERS.md)

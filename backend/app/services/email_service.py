@@ -3,6 +3,7 @@
 Never pretends an email was sent when RESEND_API_KEY is missing.
 """
 
+import html
 from typing import Literal
 import httpx
 from app.config import Settings
@@ -16,11 +17,13 @@ async def send_report_email(
     monthly_savings_usd: float,
     annual_savings_usd: float,
     savings_pct: float,
+    http_client: httpx.AsyncClient | None = None,
 ) -> Literal["sent", "not_configured", "failed"]:
     """Send transactional email containing the saved public report link."""
     if not settings.email_configured:
         return "not_configured"
 
+    safe_share_url = html.escape(share_url, quote=True)
     subject = f"Your Meterline LLM Cost Report (${monthly_savings_usd:,.2f}/mo savings)"
     text_body = (
         "Your Meterline LLM cost optimization report is ready.\n\n"
@@ -42,7 +45,7 @@ async def send_report_email(
           ${annual_savings_usd:,.2f}/yr estimated savings ({savings_pct:.1f}% reduction)
         </div>
       </div>
-      <a href="{share_url}" style="display:inline-block;background:#0F172A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:8px;">
+      <a href="{safe_share_url}" style="display:inline-block;background:#0F172A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:8px;">
         Open Shareable Report
       </a>
       <p style="font-size:12px;color:#64748B;margin-top:24px;line-height:1.5;">
@@ -51,23 +54,27 @@ async def send_report_email(
     </div>
     """
 
+    own_client = http_client is None
+    client = http_client or httpx.AsyncClient(timeout=10.0)
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.post(
-                "https://api.resend.com/emails",
-                headers={
-                    "Authorization": f"Bearer {settings.resend_api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={
-                    "from": settings.resend_from_email,
-                    "to": [to_email],
-                    "subject": subject,
-                    "text": text_body,
-                    "html": html_body,
-                },
-            )
-            resp.raise_for_status()
+        resp = await client.post(
+            "https://api.resend.com/emails",
+            headers={
+                "Authorization": f"Bearer {settings.resend_api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "from": settings.resend_from_email,
+                "to": [to_email],
+                "subject": subject,
+                "text": text_body,
+                "html": html_body,
+            },
+        )
+        resp.raise_for_status()
         return "sent"
     except httpx.HTTPError:
         return "failed"
+    finally:
+        if own_client:
+            await client.aclose()

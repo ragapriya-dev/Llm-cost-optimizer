@@ -1,6 +1,7 @@
 """FastAPI routes for Meterline LLM Cost Optimizer."""
 
 import html
+import re
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 
@@ -50,6 +51,13 @@ def get_spend_guard(settings: Settings = Depends(get_settings)) -> DailySpendGua
 
 def get_repo(settings: Settings = Depends(get_settings)) -> SupabaseRepository:
     return SupabaseRepository(settings)
+
+
+REPORT_ID_RE = re.compile(r"^rpt_[A-Za-z0-9_-]{16,64}$")
+
+
+def _is_valid_report_id(report_id: str) -> bool:
+    return bool(REPORT_ID_RE.match(report_id))
 
 
 def _client_ip(request: Request, settings: Settings) -> str:
@@ -136,7 +144,7 @@ async def get_report(
     repo: SupabaseRepository = Depends(get_repo),
 ) -> PublicReportResponse:
     """Fetch a public shareable report (strictly PII-free)."""
-    if not report_id.startswith("rpt_") or len(report_id) < 12:
+    if not _is_valid_report_id(report_id):
         raise HTTPException(status_code=404, detail="Report not found.")
 
     try:
@@ -157,7 +165,7 @@ async def get_report_og_image(
     repo: SupabaseRepository = Depends(get_repo),
 ) -> Response:
     """Generate dynamic 1200x630 Open Graph PNG image showing savings (no PII)."""
-    if not report_id.startswith("rpt_") or len(report_id) < 12:
+    if not _is_valid_report_id(report_id):
         raise HTTPException(status_code=404, detail="Report not found.")
 
     try:
@@ -185,7 +193,7 @@ async def share_preview_html(
     repo: SupabaseRepository = Depends(get_repo),
 ) -> HTMLResponse:
     """Crawler-friendly HTML endpoint with dynamic Open Graph & Twitter/X card meta tags."""
-    if not report_id.startswith("rpt_") or len(report_id) < 12:
+    if not _is_valid_report_id(report_id):
         raise HTTPException(status_code=404, detail="Report not found.")
 
     try:
@@ -260,7 +268,7 @@ async def capture_lead(
     optimization = optimize_workloads(payload.workloads)
     try:
         saved_report = None
-        if payload.report_id and payload.report_id.startswith("rpt_"):
+        if payload.report_id and _is_valid_report_id(payload.report_id):
             saved_report = await repo.get_public_report(payload.report_id)
         if saved_report is None:
             saved_report = await repo.save_report(optimization)
@@ -282,9 +290,9 @@ async def capture_lead(
     try:
         lead_id = await repo.save_lead(
             report_id=saved_report.report_id,
-            email=str(payload.email),
-            company_name=payload.company_name,
-            role=payload.role,
+            email=str(payload.email).strip().lower(),
+            company_name=payload.company_name.strip() if payload.company_name else None,
+            role=payload.role.strip() if payload.role else None,
             monthly_spend_band=payload.monthly_spend_band,
             email_status=email_status,
         )
@@ -330,7 +338,7 @@ async def create_price_alert(
 
     try:
         alert_id = await repo.save_price_alert(
-            email=str(payload.email),
+            email=str(payload.email).strip().lower(),
             watched_providers=list(payload.watched_providers),
             current_monthly_spend_usd=payload.current_monthly_spend_usd,
         )

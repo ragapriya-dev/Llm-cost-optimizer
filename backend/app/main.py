@@ -2,11 +2,14 @@
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.api.health import health_router
 from app.config import get_settings
-from app.core.errors import register_exception_handlers
+from app.core.errors import ErrorResponse, register_exception_handlers
 from app.routers.api import router
+
+MAX_REQUEST_BODY_BYTES = 262_144  # 256 KB hard payload cap
 
 settings = get_settings()
 
@@ -27,6 +30,32 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Accept"],
 )
+
+
+@app.middleware("http")
+async def limit_body_size(request: Request, call_next):
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > MAX_REQUEST_BODY_BYTES:
+                return JSONResponse(
+                    status_code=413,
+                    content=ErrorResponse(
+                        error="payload_too_large",
+                        detail="Request body exceeds the 256 KB limit.",
+                        status_code=413,
+                    ).model_dump(),
+                )
+        except ValueError:
+            return JSONResponse(
+                status_code=400,
+                content=ErrorResponse(
+                    error="invalid_content_length",
+                    detail="Invalid Content-Length header.",
+                    status_code=400,
+                ).model_dump(),
+            )
+    return await call_next(request)
 
 
 @app.middleware("http")
