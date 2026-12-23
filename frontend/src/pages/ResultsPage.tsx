@@ -16,6 +16,7 @@ import { formatInt, formatQuality, formatTaskType, formatUsd } from "../lib/cons
 import { StatusBanner, StepProgress } from "../components/StatusBadges";
 import { SavingsCharts } from "../components/SavingsCharts";
 import { EmailCaptureCard, PriceAlertCard } from "../components/LeadAndAlertForms";
+import { StatsCard } from "../components/StatsCard";
 
 export const ResultsPage: React.FC = () => {
   const { draft, lastResult, setLastResult } = useApp();
@@ -27,7 +28,6 @@ export const ResultsPage: React.FC = () => {
   const [reportId, setReportId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // If user arrives directly on /results after confirming review previously, recalculate cleanly.
   useEffect(() => {
     if (!lastResult && draft.reviewedConfirmed && draft.workloads.length > 0) {
       setLoading(true);
@@ -70,8 +70,8 @@ export const ResultsPage: React.FC = () => {
       <div>
         <StepProgress activeStep={3} />
         <div className="surface-card mx-auto max-w-xl p-8 text-center">
-          <h1 className="text-xl font-bold text-ink-900">Review your workloads first</h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <h1 className="text-xl font-bold text-content-primary">Review your workloads first</h1>
+          <p className="mt-2 text-sm text-content-muted">
             Meterline never calculates costs silently before you confirm your workload parameters and any AI-inferred values.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -92,8 +92,8 @@ export const ResultsPage: React.FC = () => {
     return (
       <div>
         <StepProgress activeStep={3} />
-        <div className="surface-card p-12 text-center text-sm text-slate-500">
-          <Loader2 className="mx-auto mb-3 h-5 w-5 animate-spin text-savings" />
+        <div className="surface-card p-12 text-center text-sm text-content-muted">
+          <Loader2 className="mx-auto mb-3 h-5 w-5 animate-spin text-brand-cyan" />
           Running deterministic cost engine...
         </div>
       </div>
@@ -117,14 +117,13 @@ export const ResultsPage: React.FC = () => {
   const r = lastResult;
 
   return (
-    <div className="space-y-8">
+    <div className="animate-fade-up space-y-8">
       <StepProgress activeStep={3} />
 
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-ink-900">Optimization Results</h1>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <h1 className="text-3xl font-bold tracking-tight text-content-primary">Optimization Results</h1>
+          <p className="mt-1.5 text-sm text-content-muted">
             Exact deterministic calculation verified against official provider list pricing ({r.catalog_verification_date}).
           </p>
         </div>
@@ -172,67 +171,42 @@ export const ResultsPage: React.FC = () => {
 
       {/* Headline Metrics */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5" aria-label="Headline cost metrics">
-        <div className="surface-card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Current monthly</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-ink-900 tabular-nums">
-            {formatUsd(r.current_monthly_spend_usd)}
-          </p>
-        </div>
-        <div className="surface-card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Optimized monthly</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-savings tabular-nums">
-            {formatUsd(r.optimized_monthly_spend_usd)}
-          </p>
-        </div>
-        <div className="surface-card border-emerald-200 bg-emerald-50/40 p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Monthly savings</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-savings-dark tabular-nums">
-            {formatUsd(r.monthly_savings_usd)}
-          </p>
-        </div>
-        <div className="surface-card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Annual savings</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-ink-900 tabular-nums">
-            {formatUsd(r.annual_savings_usd, 0)}
-          </p>
-        </div>
-        <div className="surface-card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Savings %</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-savings tabular-nums">
-            {r.savings_pct.toFixed(1)}%
-          </p>
-        </div>
+        <StatsCard label="Current monthly" value={formatUsd(r.current_monthly_spend_usd)} />
+        <StatsCard label="Optimized monthly" value={formatUsd(r.optimized_monthly_spend_usd)} tone="savings" />
+        <StatsCard label="Monthly savings" value={formatUsd(r.monthly_savings_usd)} tone="savings" />
+        <StatsCard label="Annual savings" value={formatUsd(r.annual_savings_usd, 0)} />
+        <StatsCard label="Savings %" value={`${r.savings_pct.toFixed(1)}%`} tone="savings" />
       </section>
 
       {/* High-savings (> $1,000/mo) Meterline Committed-Capacity Callout */}
       {r.show_meterline_cta && (
-        <section className="rounded-2xl border border-emerald-300 bg-ink-900 p-6 text-white sm:p-8">
+        <section className="rounded-2xl border border-brand-violet/45 bg-gradient-to-br from-navy-card via-[#141C36] to-[#0D2129] p-6 sm:p-8 shadow-[0_14px_38px_rgba(3,7,18,0.5)]">
           <div className="grid items-center gap-6 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-savings/35 bg-savings/10 px-3 py-1 text-xs font-semibold text-savings">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Meterline Committed Capacity
               </div>
-              <h2 className="mt-3 text-2xl font-bold tracking-tight">
+              <h2 className="mt-3 text-2xl font-bold tracking-tight text-content-primary">
                 Unlock an additional {formatUsd(r.meterline_additional_savings_usd)}/mo with Meterline
               </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-content-secondary">
                 You already qualify for over $1,000/mo in list-price optimizations ({formatUsd(r.monthly_savings_usd)}/mo). With a flat 20% committed-capacity assumption off optimized list spend, projected spend drops to{" "}
-                <span className="font-mono font-semibold text-emerald-300">
+                <span className="font-mono font-semibold text-savings">
                   {formatUsd(r.meterline_monthly_spend_usd)}/mo
                 </span>{" "}
                 ({formatUsd(r.total_with_meterline_monthly_savings_usd)}/mo total reduction).
               </p>
-              <p className="mt-3 text-xs text-slate-400">
+              <p className="mt-3 text-xs text-content-muted">
                 Disclosure: {r.meterline_discount_disclosure}
               </p>
             </div>
             <div className="flex flex-col gap-2.5 lg:col-span-4 lg:items-end">
-              <a href="#save-report" className="btn-emerald w-full lg:w-auto !px-5 !py-3">
+              <a href="#save-report" className="btn-primary w-full !px-5 !py-3 lg:w-auto">
                 Request Committed Pricing
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
-              <span className="text-xs text-slate-400">Saves your report first — no obligation</span>
+              <span className="text-xs text-content-muted">Saves your report first — no obligation</span>
             </div>
           </div>
         </section>
@@ -258,129 +232,127 @@ export const ResultsPage: React.FC = () => {
       {/* Per-workload breakdown + Top 3 defensible model options */}
       <section className="space-y-5" aria-labelledby="workloads-breakdown-heading">
         <div>
-          <h2 id="workloads-breakdown-heading" className="text-xl font-bold text-ink-900">
+          <h2 id="workloads-breakdown-heading" className="text-xl font-bold text-content-primary">
             Per-workload recommendations
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-content-muted">
             Each workload compares the top three defensible models that meet your task type and quality bar.
           </p>
         </div>
 
         {r.workloads.map((w) => (
           <article key={w.id} className="surface-card overflow-hidden">
-            <div className="flex flex-col gap-4 border-b border-slate-100 bg-slate-50/70 p-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex flex-col gap-4 border-b border-navy-border bg-navy-surface/80 p-5 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base font-bold text-ink-900">{w.label}</h3>
-                  <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                  <h3 className="text-base font-bold text-content-primary">{w.label}</h3>
+                  <span className="rounded-md border border-navy-border bg-navy-card px-2 py-0.5 text-[11px] font-medium text-content-secondary">
                     {formatTaskType(w.task_type)}
                   </span>
-                  <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                  <span className="rounded-md border border-brand-violet/35 bg-brand-violet/10 px-2 py-0.5 text-[11px] font-medium text-content-secondary">
                     {formatQuality(w.quality_requirement)}
                   </span>
                 </div>
-                <p className="mt-1.5 text-sm text-slate-700">{w.recommendation_explanation}</p>
-                <p className="mt-1 font-mono text-xs text-slate-500">
+                <p className="mt-1.5 text-sm text-content-secondary">{w.recommendation_explanation}</p>
+                <p className="mt-1 font-mono text-xs text-content-muted">
                   {formatInt(w.monthly_requests)} req/mo • {formatInt(w.avg_input_tokens)} in / {formatInt(w.avg_output_tokens)} out • {w.repeated_prefix_pct}% prefix • {w.batch_eligible_pct}% batch
                 </p>
               </div>
               {w.pricing_available ? (
                 <div className="shrink-0 sm:text-right">
-                  <p className="font-mono text-xs text-slate-500">
+                  <p className="font-mono text-xs text-content-muted">
                     {formatUsd(w.current_monthly_cost_usd)} →{" "}
                     <span className="font-semibold text-savings">{formatUsd(w.optimized_monthly_cost_usd)}</span>
                   </p>
-                  <p className="mt-1 font-mono text-lg font-bold text-savings-dark tabular-nums">
+                  <p className="mt-1 font-mono text-lg font-bold text-savings tabular-nums">
                     Save {formatUsd(w.monthly_savings_usd)}/mo
                   </p>
                 </div>
               ) : (
-                <span className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                <span className="rounded-md border border-amber-400/35 bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-300">
                   Pricing unavailable
                 </span>
               )}
             </div>
 
             {w.pricing_available && (
-              <div className="p-5 space-y-5">
-                {/* Lever pills */}
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-3">
-                    <span className="text-slate-500">1. Model downgrade</span>
-                    <p className="mt-1 font-mono text-sm font-semibold text-ink-900 tabular-nums">
+              <div className="space-y-5 p-5">
+                <div className="grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-xl border border-navy-border bg-navy-surface p-3.5">
+                    <span className="text-content-muted">1. Model downgrade</span>
+                    <p className="mt-1 font-mono text-sm font-semibold text-brand-violet tabular-nums">
                       {formatUsd(w.levers.model_downgrade_usd)}
                     </p>
-                    <p className="mt-1 text-[11px] text-slate-500">
+                    <p className="mt-1 text-[11px] text-content-muted">
                       {w.current_model_display} → {w.recommended_model_display}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-3">
-                    <span className="text-slate-500">2. Task routing</span>
-                    <p className="mt-1 font-mono text-sm font-semibold text-ink-900 tabular-nums">
+                  <div className="rounded-xl border border-navy-border bg-navy-surface p-3.5">
+                    <span className="text-content-muted">2. Task routing</span>
+                    <p className="mt-1 font-mono text-sm font-semibold text-brand-cyan tabular-nums">
                       {formatUsd(w.levers.routing_usd)}
                     </p>
-                    <p className="mt-1 text-[11px] text-slate-500">
+                    <p className="mt-1 text-[11px] text-content-muted">
                       {w.routing?.applied
                         ? `${w.routing.primary_share_pct}% primary / ${w.routing.routed_share_pct}% ${w.routing.routed_model}`
                         : "Not applied"}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-3">
-                    <span className="text-slate-500">3. Prompt caching</span>
-                    <p className="mt-1 font-mono text-sm font-semibold text-ink-900 tabular-nums">
+                  <div className="rounded-xl border border-navy-border bg-navy-surface p-3.5">
+                    <span className="text-content-muted">3. Prompt caching</span>
+                    <p className="mt-1 font-mono text-sm font-semibold text-savings tabular-nums">
                       {formatUsd(w.levers.prompt_caching_usd)}
                     </p>
-                    <p className="mt-1 text-[11px] text-slate-500">{w.caching_note}</p>
+                    <p className="mt-1 text-[11px] text-content-muted">{w.caching_note}</p>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-3">
-                    <span className="text-slate-500">4. Batch processing</span>
-                    <p className="mt-1 font-mono text-sm font-semibold text-ink-900 tabular-nums">
+                  <div className="rounded-xl border border-navy-border bg-navy-surface p-3.5">
+                    <span className="text-content-muted">4. Batch processing</span>
+                    <p className="mt-1 font-mono text-sm font-semibold text-content-primary tabular-nums">
                       {formatUsd(w.levers.batch_processing_usd)}
                     </p>
-                    <p className="mt-1 text-[11px] text-slate-500">{w.batch_note}</p>
+                    <p className="mt-1 text-[11px] text-content-muted">{w.batch_note}</p>
                   </div>
                 </div>
 
                 {w.stacking_note && (
-                  <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                    <span className="font-semibold text-ink-900">Stacking rule:</span> {w.stacking_note}
+                  <p className="rounded-xl border border-navy-border bg-navy-surface px-3.5 py-2.5 text-xs text-content-secondary">
+                    <span className="font-semibold text-brand-cyan">Stacking rule:</span> {w.stacking_note}
                   </p>
                 )}
 
-                {/* Top 3 defensible model options table */}
                 {w.top_options.length > 0 && (
                   <div>
-                    <h4 className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <h4 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-content-muted">
                       Top {w.top_options.length} defensible model options
                     </h4>
-                    <div className="overflow-x-auto rounded-lg border border-slate-200">
-                      <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                        <thead className="bg-slate-50 text-slate-600">
+                    <div className="overflow-x-auto rounded-xl border border-navy-border">
+                      <table className="min-w-full divide-y divide-navy-border text-left text-xs">
+                        <thead className="bg-navy-surface text-content-muted">
                           <tr>
                             <th className="px-3.5 py-2.5 font-semibold">Provider &amp; Model</th>
-                            <th className="px-3.5 py-2.5 font-semibold text-right">Monthly Cost</th>
-                            <th className="px-3.5 py-2.5 font-semibold text-right">Savings vs Current</th>
+                            <th className="px-3.5 py-2.5 text-right font-semibold">Monthly Cost</th>
+                            <th className="px-3.5 py-2.5 text-right font-semibold">Savings vs Current</th>
                             <th className="px-3.5 py-2.5 font-semibold">Quality Tier</th>
                             <th className="px-3.5 py-2.5 font-semibold">Key Trade-off</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 bg-white">
+                        <tbody className="divide-y divide-navy-border/70 bg-navy-card">
                           {w.top_options.map((opt) => (
-                            <tr key={`${w.id}-${opt.model}`}>
-                              <td className="px-3.5 py-2.5 font-medium text-ink-900 whitespace-nowrap">
+                            <tr key={`${w.id}-${opt.model}`} className="transition-colors hover:bg-navy-elevated/40">
+                              <td className="whitespace-nowrap px-3.5 py-2.5 font-medium text-content-primary">
                                 <a
                                   href={opt.official_source_url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="hover:underline"
+                                  className="transition-colors hover:text-brand-cyan hover:underline"
                                 >
                                   {opt.provider_name} — {opt.display_name}
                                 </a>
                               </td>
-                              <td className="px-3.5 py-2.5 text-right font-mono tabular-nums text-ink-900">
+                              <td className="px-3.5 py-2.5 text-right font-mono text-content-primary tabular-nums">
                                 {formatUsd(opt.monthly_cost_usd)}
                               </td>
-                              <td className="px-3.5 py-2.5 text-right font-mono tabular-nums text-savings">
+                              <td className="px-3.5 py-2.5 text-right font-mono text-savings tabular-nums">
                                 {formatUsd(opt.savings_vs_current_usd)}
                               </td>
                               <td className="px-3.5 py-2.5">
@@ -388,12 +360,12 @@ export const ResultsPage: React.FC = () => {
                                   href={opt.quality_evidence_url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-medium capitalize text-slate-700 hover:border-savings"
+                                  className="inline-flex rounded border border-navy-border bg-navy-surface px-1.5 py-0.5 font-medium capitalize text-content-secondary transition-colors hover:border-brand-cyan"
                                 >
                                   {opt.quality_tier}
                                 </a>
                               </td>
-                              <td className="px-3.5 py-2.5 text-slate-600">{opt.tradeoff}</td>
+                              <td className="px-3.5 py-2.5 text-content-muted">{opt.tradeoff}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -409,18 +381,20 @@ export const ResultsPage: React.FC = () => {
 
       {/* Optimization sequence explanation */}
       <section className="surface-card p-6">
-        <h2 className="text-base font-semibold text-ink-900">Documented optimization sequence &amp; disclosures</h2>
-        <ol className="mt-3 space-y-2 text-xs leading-relaxed text-slate-600">
+        <h2 className="text-base font-semibold text-content-primary">
+          Documented optimization sequence &amp; disclosures
+        </h2>
+        <ol className="mt-3 space-y-2 text-xs leading-relaxed text-content-muted">
           {r.optimization_sequence.map((step, i) => (
             <li key={i}>{step}</li>
           ))}
         </ol>
-        <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
-          <strong>Meterline committed-capacity disclosure:</strong> {r.meterline_discount_disclosure}
+        <p className="mt-4 border-t border-navy-border pt-3 text-xs text-content-muted">
+          <strong className="text-content-secondary">Meterline committed-capacity disclosure:</strong>{" "}
+          {r.meterline_discount_disclosure}
         </p>
       </section>
 
-      {/* Lead capture / Save & Email Report */}
       <div id="save-report">
         <EmailCaptureCard
           workloads={draft.workloads}

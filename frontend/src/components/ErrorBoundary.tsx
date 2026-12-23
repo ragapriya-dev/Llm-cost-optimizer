@@ -20,11 +20,11 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-canvas px-4">
+        <div className="min-h-screen flex items-center justify-center bg-navy-bg px-4">
           <div className="surface-card max-w-md p-8 text-center">
-            <AlertCircle className="mx-auto h-8 w-8 text-rose-600" aria-hidden="true" />
-            <h1 className="mt-4 text-xl font-bold text-ink-900">Something went wrong</h1>
-            <p className="mt-2 text-sm text-slate-600">
+            <AlertCircle className="mx-auto h-8 w-8 text-rose-400" aria-hidden="true" />
+            <h1 className="mt-4 text-xl font-bold text-content-primary">Something went wrong</h1>
+            <p className="mt-2 text-sm text-content-muted">
               An unexpected interface error occurred. Reload the page to continue.
             </p>
             <Button className="mt-5" onClick={() => window.location.reload()}>

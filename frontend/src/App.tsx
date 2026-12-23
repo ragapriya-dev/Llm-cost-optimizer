@@ -19,7 +19,7 @@ const PublicReportPage = lazy(() =>
 );
 
 const RouteFallback: React.FC = () => (
-  <div className="surface-card p-10 text-center text-sm text-slate-500">Loading view...</div>
+  <div className="surface-card p-10 text-center text-sm text-content-muted">Loading view...</div>
 );
 
 /** Route wrapper so /results/:reportId loads the saved report when a reportId is provided. */
@@ -33,8 +33,8 @@ const ResultsRoute: React.FC = () => {
 
 const NotFoundPage: React.FC = () => (
   <div className="surface-card mx-auto max-w-lg p-8 text-center">
-    <h1 className="text-2xl font-bold text-ink-900">Page not found</h1>
-    <p className="mt-2 text-sm text-slate-600">The page you requested does not exist.</p>
+    <h1 className="text-2xl font-bold text-content-primary">Page not found</h1>
+    <p className="mt-2 text-sm text-content-muted">The page you requested does not exist.</p>
     <LinkButton to="/" className="mt-5">
       Back to Meterline Home
     </LinkButton>

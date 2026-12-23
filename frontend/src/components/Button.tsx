@@ -6,13 +6,13 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-ink-900 text-white hover:bg-slate-800 border border-ink-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)]",
+    "bg-gradient-to-r from-brand-violet to-brand-cyan text-navy-bg font-semibold border border-transparent shadow-[0_6px_20px_rgba(139,92,246,0.28)] hover:brightness-110 hover:-translate-y-px active:translate-y-0",
   secondary:
-    "bg-white text-ink-900 hover:bg-slate-50 border border-slate-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
+    "bg-navy-surface text-content-primary border border-navy-border hover:border-brand-violet/60 hover:bg-navy-elevated",
   emerald:
-    "bg-savings text-white hover:bg-savings-dark border border-savings shadow-[0_1px_2px_rgba(5,150,105,0.2)]",
+    "bg-savings text-navy-bg font-semibold border border-transparent shadow-[0_4px_16px_rgba(52,211,153,0.22)] hover:bg-savings-dark hover:-translate-y-px active:translate-y-0",
   ghost:
-    "bg-transparent text-slate-700 hover:bg-slate-100 hover:text-ink-900 border border-transparent",
+    "bg-transparent text-content-secondary border border-transparent hover:bg-navy-elevated hover:text-content-primary",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -22,7 +22,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 };
 
 function buttonClassName(variant: ButtonVariant, size: ButtonSize, className = ""): string {
-  return `inline-flex items-center justify-center font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-savings disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim();
+  return `inline-flex items-center justify-center font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim();
 }
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

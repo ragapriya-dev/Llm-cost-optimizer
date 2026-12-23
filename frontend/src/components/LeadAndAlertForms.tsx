@@ -21,7 +21,7 @@ export const EmailCaptureCard: React.FC<EmailCaptureCardProps> = ({
   const [companyName, setCompanyName] = useState("");
   const [role, setRole] = useState("");
   const [spendBand, setSpendBand] = useState<SpendBand | "">("");
-  const [website, setWebsite] = useState(""); // Honeypot
+  const [website, setWebsite] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<LeadCaptureResponse | null>(null);
@@ -66,15 +66,15 @@ export const EmailCaptureCard: React.FC<EmailCaptureCardProps> = ({
 
   return (
     <section className="surface-card p-6" aria-labelledby="email-capture-heading">
-      <div className="mb-4 flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-ink-900">
+      <div className="mb-5 flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-violet/35 bg-brand-violet/15 text-brand-cyan">
           <Mail className="h-4 w-4" aria-hidden="true" />
         </div>
         <div>
-          <h2 id="email-capture-heading" className="text-lg font-semibold text-ink-900">
+          <h2 id="email-capture-heading" className="text-lg font-semibold text-content-primary">
             Save &amp; email this report
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <p className="mt-0.5 text-sm text-content-muted">
             Generates a permanent, PII-free shareable link with dynamic Open Graph previews. Your email and company name are never shown publicly.
           </p>
         </div>
@@ -108,7 +108,6 @@ export const EmailCaptureCard: React.FC<EmailCaptureCardProps> = ({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Honeypot */}
           <div className="hidden" aria-hidden="true">
             <label htmlFor="lead-website">Website</label>
             <input id="lead-website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
@@ -117,7 +116,7 @@ export const EmailCaptureCard: React.FC<EmailCaptureCardProps> = ({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="lead-email" className="field-label">
-                Work email <span className="text-rose-600">*</span>
+                Work email <span className="text-rose-400">*</span>
               </label>
               <input
                 id="lead-email"
@@ -131,7 +130,7 @@ export const EmailCaptureCard: React.FC<EmailCaptureCardProps> = ({
             </div>
             <div>
               <label htmlFor="lead-company" className="field-label">
-                Company name <span className="font-normal normal-case text-slate-400">(optional)</span>
+                Company name <span className="font-normal normal-case text-content-muted/70">(optional)</span>
               </label>
               <input
                 id="lead-company"
@@ -144,7 +143,7 @@ export const EmailCaptureCard: React.FC<EmailCaptureCardProps> = ({
             </div>
             <div>
               <label htmlFor="lead-role" className="field-label">
-                Role <span className="font-normal normal-case text-slate-400">(optional)</span>
+                Role <span className="font-normal normal-case text-content-muted/70">(optional)</span>
               </label>
               <input
                 id="lead-role"
@@ -157,7 +156,7 @@ export const EmailCaptureCard: React.FC<EmailCaptureCardProps> = ({
             </div>
             <div>
               <label htmlFor="lead-spend" className="field-label">
-                Monthly LLM spend band <span className="font-normal normal-case text-slate-400">(optional)</span>
+                Monthly LLM spend band <span className="font-normal normal-case text-content-muted/70">(optional)</span>
               </label>
               <select
                 id="lead-spend"
@@ -177,8 +176,8 @@ export const EmailCaptureCard: React.FC<EmailCaptureCardProps> = ({
 
           {error && <StatusBanner tone="error" title="Could not save report">{error}</StatusBanner>}
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-slate-500">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-content-muted">
               Stored privately in Supabase PostgreSQL. Public links contain zero personal info.
             </p>
             <button type="submit" disabled={loading} className="btn-primary shrink-0">
@@ -242,14 +241,14 @@ export const PriceAlertCard: React.FC<{ currentMonthlySpendUsd?: number | null; 
   return (
     <section className={`surface-card ${compact ? "p-5" : "p-6"}`} aria-labelledby="price-alert-heading">
       <div className="mb-4 flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-savings">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-savings/35 bg-savings/10 text-savings">
           <Bell className="h-4 w-4" aria-hidden="true" />
         </div>
         <div>
-          <h2 id="price-alert-heading" className="text-base font-semibold text-ink-900">
+          <h2 id="price-alert-heading" className="text-base font-semibold text-content-primary">
             Price-drop alert signup
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <p className="mt-0.5 text-sm text-content-muted">
             Get notified when watched LLM providers cut token prices, add caching discounts, or ship cheaper tier equivalents.
           </p>
         </div>
@@ -277,10 +276,10 @@ export const PriceAlertCard: React.FC<{ currentMonthlySpendUsd?: number | null; 
                     type="button"
                     onClick={() => toggleProvider(p.id)}
                     aria-pressed={active}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-150 ${
                       active
-                        ? "border-savings bg-emerald-50 text-savings-dark"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        ? "border-brand-cyan/60 bg-brand-cyan/15 text-brand-cyanSoft"
+                        : "border-navy-border bg-navy-surface text-content-muted hover:border-brand-violet/40 hover:text-content-primary"
                     }`}
                   >
                     {p.label}

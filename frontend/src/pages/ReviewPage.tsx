@@ -47,13 +47,15 @@ export const ReviewPage: React.FC = () => {
   };
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <StepProgress activeStep={2} />
 
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-ink-900">Review &amp; Confirm Workloads</h1>
-          <p className="mt-2 max-w-2xl text-slate-600">
+          <h1 className="text-3xl font-bold tracking-tight text-content-primary">
+            Review &amp; Confirm Workloads
+          </h1>
+          <p className="mt-2 max-w-2xl text-content-muted">
             Verify every workload parameter before running the deterministic cost engine. Costs are never calculated until you confirm below.
           </p>
         </div>
@@ -68,7 +70,7 @@ export const ReviewPage: React.FC = () => {
           <StatusBanner tone="warning" title={`${totalInferredFields} field(s) were inferred by AI — please review`}>
             <p className="flex flex-wrap items-center gap-1">
               Fields marked with{" "}
-              <span className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-900">
+              <span className="inline-flex items-center gap-1 rounded border border-amber-400/35 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-300">
                 <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
                 Inferred
               </span>{" "}
@@ -82,7 +84,9 @@ export const ReviewPage: React.FC = () => {
       )}
 
       {catalogLoading && (
-        <div className="surface-card p-10 text-center text-sm text-slate-500">Loading provider catalog...</div>
+        <div className="surface-card p-10 text-center text-sm text-content-muted">
+          Loading provider catalog...
+        </div>
       )}
       {!catalogLoading && catalogError && (
         <StatusBanner tone="error" title="Catalog unavailable">{catalogError}</StatusBanner>
@@ -108,9 +112,9 @@ export const ReviewPage: React.FC = () => {
 
           {apiError && <StatusBanner tone="error" title="Calculation failed">{apiError}</StatusBanner>}
 
-          <div className="flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-navy-border pt-5 sm:flex-row sm:items-center sm:justify-between">
             <AddWorkloadButton onClick={() => addWorkload(createDefaultWorkload(draft.workloads.length + 1))} />
-            <button type="submit" disabled={calculating} className="btn-emerald w-full sm:w-auto !px-5 !py-3">
+            <button type="submit" disabled={calculating} className="btn-primary w-full !px-5 !py-3 sm:w-auto">
               {calculating ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

@@ -20,19 +20,19 @@ export const CalculatorPage: React.FC = () => {
   };
 
   return (
-    <div>
+    <div className="animate-fade-up">
       <StepProgress activeStep={1} />
 
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-ink-900">Workload Builder</h1>
-          <p className="mt-2 max-w-2xl text-slate-600">
+          <h1 className="text-3xl font-bold tracking-tight text-content-primary">Workload Builder</h1>
+          <p className="mt-2 max-w-2xl text-content-muted">
             Add every production LLM workload line. Drafts save automatically to your browser so you never lose input when navigating or reloading.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/intake" className="btn-secondary !py-2 !text-xs">
-            <Sparkles className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
             Use AI Intake Instead
           </Link>
           <button type="button" onClick={resetDraft} className="btn-secondary !py-2 !text-xs">
@@ -43,7 +43,7 @@ export const CalculatorPage: React.FC = () => {
       </div>
 
       {catalogLoading && (
-        <div className="surface-card p-10 text-center text-sm text-slate-500">
+        <div className="surface-card p-10 text-center text-sm text-content-muted">
           Loading verified provider pricing catalog...
         </div>
       )}
@@ -86,10 +86,10 @@ export const CalculatorPage: React.FC = () => {
             </StatusBanner>
           )}
 
-          <div className="flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-navy-border pt-5 sm:flex-row sm:items-center sm:justify-between">
             <AddWorkloadButton onClick={() => addWorkload(createDefaultWorkload(draft.workloads.length + 1))} />
             <div className="flex items-center gap-3">
-              <span className="hidden text-xs text-slate-500 sm:inline">
+              <span className="hidden font-mono text-xs text-content-muted sm:inline">
                 Pricing verified {catalog.verification_date}
               </span>
               <button type="submit" className="btn-primary w-full sm:w-auto">

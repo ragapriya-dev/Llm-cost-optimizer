@@ -8,7 +8,7 @@ export const AnalyzePage: React.FC = () => {
   useDocumentTitle("Analyze LLM Costs — Meterline");
 
   return (
-    <div className="space-y-8 py-4">
+    <div className="animate-fade-up space-y-8 py-2">
       <SectionHeading
         eyebrow="Start analysis"
         title="Choose how you want to enter your workloads"
@@ -16,13 +16,13 @@ export const AnalyzePage: React.FC = () => {
       />
 
       <div className="grid gap-6 md:grid-cols-2">
-        <article className="surface-card flex flex-col justify-between p-6 sm:p-8">
+        <article className="surface-card group flex flex-col justify-between p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-violet/55 sm:p-8">
           <div>
-            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-ink-900">
-              <SlidersHorizontal className="h-5 w-5 text-savings" aria-hidden="true" />
+            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-navy-border bg-navy-surface text-brand-cyan">
+              <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h2 className="text-xl font-bold text-ink-900">Manual workload builder</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            <h2 className="text-xl font-bold text-content-primary">Manual workload builder</h2>
+            <p className="mt-2 text-sm leading-relaxed text-content-muted">
               Select providers, models, token volumes, task types, quality requirements, caching prefixes, and batch eligibility directly. Works 100% without any LLM API key.
             </p>
           </div>
@@ -34,13 +34,13 @@ export const AnalyzePage: React.FC = () => {
           </div>
         </article>
 
-        <article className="surface-card flex flex-col justify-between p-6 sm:p-8">
+        <article className="surface-card group flex flex-col justify-between p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-cyan/55 sm:p-8">
           <div>
-            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700">
+            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-500/15 text-amber-300">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h2 className="text-xl font-bold text-ink-900">Plain-English AI intake</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            <h2 className="text-xl font-bold text-content-primary">Plain-English AI intake</h2>
+            <p className="mt-2 text-sm leading-relaxed text-content-muted">
               Describe your AI stack in natural language. A guarded server-side LLM extracts structured fields, flags every inferred value visibly, and hands control back to you for review.
             </p>
           </div>
@@ -55,8 +55,8 @@ export const AnalyzePage: React.FC = () => {
 
       <div className="surface-card flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3">
-          <Bell className="mt-0.5 h-4 w-4 text-savings shrink-0" aria-hidden="true" />
-          <p className="text-sm text-slate-600">
+          <Bell className="mt-0.5 h-4 w-4 shrink-0 text-savings" aria-hidden="true" />
+          <p className="text-sm text-content-muted">
             Already optimized? Subscribe to provider price-drop alerts to hear when token rates drop.
           </p>
         </div>

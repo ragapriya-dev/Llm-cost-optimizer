@@ -6,6 +6,7 @@ import { api, ApiError } from "../lib/api";
 import { formatInt, formatQuality, formatTaskType, formatUsd } from "../lib/constants";
 import { SavingsCharts } from "../components/SavingsCharts";
 import { StatusBanner } from "../components/StatusBadges";
+import { StatsCard } from "../components/StatsCard";
 
 export const PublicReportPage: React.FC = () => {
   const { reportId } = useParams<{ reportId: string }>();
@@ -40,8 +41,8 @@ export const PublicReportPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="surface-card p-12 text-center text-sm text-slate-500">
-        <Loader2 className="mx-auto mb-3 h-5 w-5 animate-spin text-savings" />
+      <div className="surface-card p-12 text-center text-sm text-content-muted">
+        <Loader2 className="mx-auto mb-3 h-5 w-5 animate-spin text-brand-cyan" />
         Loading public optimization report...
       </div>
     );
@@ -62,15 +63,17 @@ export const PublicReportPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="animate-fade-up space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-savings/35 bg-savings/10 px-3 py-1 text-xs font-semibold text-savings">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             Public PII-free snapshot
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-ink-900">LLM Cost Optimization Report</h1>
-          <p className="mt-1 font-mono text-xs text-slate-500">
+          <h1 className="text-3xl font-bold tracking-tight text-content-primary">
+            LLM Cost Optimization Report
+          </h1>
+          <p className="mt-1 font-mono text-xs text-content-muted">
             Report ID: {report.report_id} • Verified rates: {report.catalog_verification_date}
           </p>
         </div>
@@ -81,43 +84,17 @@ export const PublicReportPage: React.FC = () => {
           </button>
           <Link to="/calculator" className="btn-primary !py-2 !text-xs">
             Run Your Own Audit
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>
 
-      {/* Headline Metrics */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="surface-card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Current monthly</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-ink-900 tabular-nums">
-            {formatUsd(report.current_monthly_spend_usd)}
-          </p>
-        </div>
-        <div className="surface-card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Optimized monthly</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-savings tabular-nums">
-            {formatUsd(report.optimized_monthly_spend_usd)}
-          </p>
-        </div>
-        <div className="surface-card border-emerald-200 bg-emerald-50/40 p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Monthly savings</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-savings-dark tabular-nums">
-            {formatUsd(report.monthly_savings_usd)}
-          </p>
-        </div>
-        <div className="surface-card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Annual savings</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-ink-900 tabular-nums">
-            {formatUsd(report.annual_savings_usd, 0)}
-          </p>
-        </div>
-        <div className="surface-card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Savings %</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-savings tabular-nums">
-            {report.savings_pct.toFixed(1)}%
-          </p>
-        </div>
+        <StatsCard label="Current monthly" value={formatUsd(report.current_monthly_spend_usd)} />
+        <StatsCard label="Optimized monthly" value={formatUsd(report.optimized_monthly_spend_usd)} tone="savings" />
+        <StatsCard label="Monthly savings" value={formatUsd(report.monthly_savings_usd)} tone="savings" />
+        <StatsCard label="Annual savings" value={formatUsd(report.annual_savings_usd, 0)} />
+        <StatsCard label="Savings %" value={`${report.savings_pct.toFixed(1)}%`} tone="savings" />
       </section>
 
       <SavingsCharts
@@ -126,50 +103,49 @@ export const PublicReportPage: React.FC = () => {
         levers={report.levers}
       />
 
-      {/* Workload Summary Table */}
       <section className="surface-card overflow-hidden">
-        <div className="border-b border-slate-100 px-5 py-4">
-          <h2 className="text-base font-semibold text-ink-900">Workloads included</h2>
-          <p className="text-xs text-slate-500">
+        <div className="border-b border-navy-border bg-navy-surface px-5 py-4">
+          <h2 className="text-base font-semibold text-content-primary">Workloads included</h2>
+          <p className="text-xs text-content-muted">
             Displays workload models, volumes, and calculated savings only. No email, company name, or private metadata is ever exposed.
           </p>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600">
+          <table className="min-w-full divide-y divide-navy-border text-left text-xs">
+            <thead className="bg-navy-surface/60 text-content-muted">
               <tr>
                 <th className="px-4 py-3 font-semibold">Workload</th>
                 <th className="px-4 py-3 font-semibold">Volume / Tokens</th>
                 <th className="px-4 py-3 font-semibold">Current Model</th>
                 <th className="px-4 py-3 font-semibold">Recommended</th>
-                <th className="px-4 py-3 font-semibold text-right">Monthly Savings</th>
+                <th className="px-4 py-3 text-right font-semibold">Monthly Savings</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-navy-border/70 bg-navy-card">
               {report.workloads.map((w, idx) => (
-                <tr key={idx}>
+                <tr key={idx} className="transition-colors hover:bg-navy-elevated/40">
                   <td className="px-4 py-3">
-                    <p className="font-semibold text-ink-900">{w.label}</p>
-                    <p className="text-slate-500">
+                    <p className="font-semibold text-content-primary">{w.label}</p>
+                    <p className="text-content-muted">
                       {formatTaskType(w.task_type)} • {formatQuality(w.quality_requirement)}
                     </p>
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-600 tabular-nums whitespace-nowrap">
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-content-secondary tabular-nums">
                     {formatInt(w.monthly_requests)} req/mo
                     <br />
                     {formatInt(w.avg_input_tokens)} in / {formatInt(w.avg_output_tokens)} out
                   </td>
-                  <td className="px-4 py-3 text-slate-700 whitespace-nowrap">
+                  <td className="whitespace-nowrap px-4 py-3 text-content-secondary">
                     {w.current_model_display}
                     <br />
-                    <span className="font-mono text-slate-500">{formatUsd(w.current_monthly_cost_usd)}</span>
+                    <span className="font-mono text-content-muted">{formatUsd(w.current_monthly_cost_usd)}</span>
                   </td>
-                  <td className="px-4 py-3 text-slate-700 whitespace-nowrap">
+                  <td className="whitespace-nowrap px-4 py-3 text-content-secondary">
                     {w.recommended_model_display ?? "Unavailable"}
                     <br />
                     <span className="font-mono text-savings">{formatUsd(w.optimized_monthly_cost_usd)}</span>
                   </td>
-                  <td className="px-4 py-3 text-right font-mono font-semibold text-savings tabular-nums whitespace-nowrap">
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold text-savings tabular-nums">
                     {formatUsd(w.monthly_savings_usd)}
                   </td>
                 </tr>
@@ -179,9 +155,7 @@ export const PublicReportPage: React.FC = () => {
         </div>
       </section>
 
-      <p className="text-xs text-slate-500">
-        {report.meterline_discount_disclosure}
-      </p>
+      <p className="text-xs text-content-muted">{report.meterline_discount_disclosure}</p>
     </div>
   );
 };

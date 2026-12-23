@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none" aria-label="Meterline logo mark">
-  <rect width="36" height="36" rx="9" fill="#0F172A"/>
-  <rect x="8" y="16" width="20" height="4" rx="2" fill="#10B981"/>
-  <rect x="8" y="23" width="12" height="3" rx="1.5" fill="#475569"/>
-  <rect x="8" y="10" width="16" height="3" rx="1.5" fill="#334155"/>
+  <defs>
+    <linearGradient id="ml-grad" x1="8" y1="18" x2="28" y2="18" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect width="36" height="36" rx="9" fill="#151F35" stroke="#26334D" stroke-width="1.5"/>
+  <rect x="8" y="10" width="16" height="3" rx="1.5" fill="#475569"/>
+  <rect x="8" y="16.5" width="20" height="4" rx="2" fill="url(#ml-grad)"/>
+  <rect x="8" y="23.5" width="11" height="3" rx="1.5" fill="#34D399"/>
 </svg>

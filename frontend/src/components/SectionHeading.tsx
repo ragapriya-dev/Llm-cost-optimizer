@@ -19,13 +19,14 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   return (
     <div className={`${alignment} ${className}`}>
       {eyebrow && (
-        <p className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-savings">
+        <p className="mb-2.5 inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-brand-cyan">
+          <span className="h-px w-4 bg-brand-cyan/70" aria-hidden="true" />
           {eyebrow}
         </p>
       )}
-      <h2 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">{title}</h2>
+      <h2 className="text-2xl font-bold tracking-tight text-content-primary sm:text-3xl">{title}</h2>
       {description && (
-        <p className="mt-3 text-base leading-relaxed text-slate-600">{description}</p>
+        <p className="mt-3 text-base leading-relaxed text-content-muted">{description}</p>
       )}
     </div>
   );
