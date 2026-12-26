@@ -9,6 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 PRODUCTION_FRONTEND_URL = "https://llm-cost-optimizer-navy.vercel.app"
+PRODUCTION_API_URL = "https://llm-cost-optimizer-api-kagk.onrender.com"
 
 
 class Settings(BaseSettings):
@@ -30,16 +31,29 @@ class Settings(BaseSettings):
     def canonical_share_base_url(self) -> str:
         """Return the stable public frontend origin for shareable report links.
 
-        Prevents immutable/protected Vercel preview deployment URLs from leaking
-        into generated share links, emails, or Open Graph metadata.
+        Always normalizes deployment-specific *.vercel.app preview URLs to the
+        stable production domain regardless of ENVIRONMENT, while preserving
+        explicit localhost origins for local development.
         """
         raw = self.frontend_url.strip().rstrip("/")
-        if self.environment == "production":
-            if not raw or "localhost" in raw or "127.0.0.1" in raw:
-                return PRODUCTION_FRONTEND_URL
-            if raw.endswith(".vercel.app") and raw != PRODUCTION_FRONTEND_URL:
-                return PRODUCTION_FRONTEND_URL
+        if raw.endswith(".vercel.app") and raw != PRODUCTION_FRONTEND_URL:
+            return PRODUCTION_FRONTEND_URL
+        if self.environment == "production" and (not raw or "localhost" in raw or "127.0.0.1" in raw):
+            return PRODUCTION_FRONTEND_URL
         return raw or PRODUCTION_FRONTEND_URL
+
+    @property
+    def canonical_public_api_url(self) -> str:
+        """Return public API origin, falling back to Render URL on production or Render hosts."""
+        import os
+
+        raw = self.public_api_url.strip().rstrip("/")
+        on_render = os.environ.get("RENDER", "").lower() == "true"
+        if (on_render or self.environment == "production") and (
+            not raw or "localhost" in raw or "127.0.0.1" in raw
+        ):
+            return PRODUCTION_API_URL
+        return raw or PRODUCTION_API_URL
 
     # Server-side AI intake configuration
     ai_provider: Literal["openai_compatible", "anthropic"] = "openai_compatible"

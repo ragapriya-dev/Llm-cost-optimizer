@@ -207,7 +207,10 @@ async def share_preview_html(
         raise HTTPException(status_code=404, detail="Report not found.")
 
     frontend_url = f"{settings.canonical_share_base_url}/report/{report.report_id}"
-    og_image = html.escape(report.og_image_url, quote=True)
+    raw_og = report.og_image_url
+    if raw_og.startswith("http://localhost") or raw_og.startswith("http://127.0.0.1"):
+        raw_og = f"{settings.canonical_public_api_url}/api/reports/{report.report_id}/og.png"
+    og_image = html.escape(raw_og, quote=True)
     safe_url = html.escape(frontend_url, quote=True)
     title = html.escape(
         f"Meterline Report: ${report.monthly_savings_usd:,.0f}/mo LLM Savings ({report.savings_pct:.1f}%)"

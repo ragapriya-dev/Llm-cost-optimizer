@@ -268,8 +268,16 @@ def test_invalid_email_rejected_by_server():
 def test_share_url_uses_stable_production_domain():
     from app.config import PRODUCTION_FRONTEND_URL, get_settings
 
-    # Even if Render has an old deployment-specific Vercel preview URL in FRONTEND_URL,
-    # production canonical_share_base_url resolves to the stable production domain.
+    # Even if Render has ENVIRONMENT=development (default when not set in dashboard)
+    # AND FRONTEND_URL is an old Vercel preview URL, canonical_share_base_url still
+    # resolves to the stable production domain.
+    render_default_env_settings = Settings(
+        environment="development",
+        frontend_url="https://llm-cost-optimizer-mz9s6cs4d-campus-swap3.vercel.app/",
+    )
+    assert render_default_env_settings.canonical_share_base_url == PRODUCTION_FRONTEND_URL
+
+    # Even if Render has ENVIRONMENT=production and preview URL, resolves to production.
     preview_settings = Settings(
         environment="production",
         frontend_url="https://llm-cost-optimizer-mz9s6cs4d-campus-swap3.vercel.app/",

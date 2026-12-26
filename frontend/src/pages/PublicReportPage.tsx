@@ -31,8 +31,13 @@ export const PublicReportPage: React.FC = () => {
 
   const handleCopy = async () => {
     try {
+      const configured = import.meta.env.VITE_PUBLIC_SITE_URL?.trim().replace(/\/$/, "") ?? "";
+      const safeConfigured =
+        configured && (!configured.endsWith(".vercel.app") || configured === "https://llm-cost-optimizer-navy.vercel.app")
+          ? configured
+          : "";
       const origin =
-        import.meta.env.VITE_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+        safeConfigured ||
         (window.location.hostname.endsWith(".vercel.app")
           ? "https://llm-cost-optimizer-navy.vercel.app"
           : window.location.origin);
