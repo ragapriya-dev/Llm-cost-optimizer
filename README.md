@@ -26,7 +26,7 @@ A production-quality SaaS web application built with React, TypeScript, Vite, Ta
 
 ## Demo Video
 
-- **Demo Video Link:** `[PENDING USER ACTION]` — record a walkthrough and paste the real URL here.
+Watch on YouTube: [Meterline LLM Cost Optimizer — Demo Video](https://youtu.be/5X6pchs-RIw)
 
 ## Folder Structure
 
