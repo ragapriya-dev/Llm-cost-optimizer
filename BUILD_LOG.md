@@ -64,20 +64,28 @@ This log records **actual work performed only**, aligned with the repository's r
 - **`4f706ad`** — Added ESLint (frontend) and Ruff (backend) linting checks to `.github/workflows/ci.yml`, added `backend/pyproject.toml` and `frontend/eslint.config.js`, switched CI to `python-version-file: "backend/.python-version"`, split TypeScript typechecking into a dedicated CI step, and fixed all lint errors.
 - **`232448e`** — Pinned the CI backend runner to `ubuntu-24.04` (keeping Python `3.12.8`), upgraded GitHub Actions (`checkout`, `setup-python`, `setup-node`) to Node 24-compatible `@v6`, and eliminated both React Fast Refresh warnings by moving shared exports to `useApp.ts` and `workloadValidation.ts`.
 - Verified local backend checks (Ruff + 35 pytest tests passed), frontend checks (ESLint 0 errors/0 warnings, TypeScript `tsc --noEmit`, 18 Vitest tests, Vite production build), and tested deployed application features (user-confirmed).
+- **`d5f4c9a`** — Finalized assignment documentation (`ARCHITECTURE.md`, `BUILD_LOG.md`, `README.md`, `RETRO.md`, `TESTS.md`) and aligned `backend/render.yaml` `PYTHON_VERSION` to `3.12.8` to match `backend/.python-version` and CI.
+- **`ed31c28`** — Added 3 genuine production screenshots (`docs/screenshots/landing.png`, `docs/screenshots/calculator.png` with non-zero sample inputs, `docs/screenshots/results.png`) and embedded them in `README.md`.
+- **`674743b`** — Added the YouTube demo video link (`https://youtu.be/5X6pchs-RIw`) to `README.md`.
+- **`57ee2f5`** — Optimized Google Fonts (`Inter` and `JetBrains Mono`) in `frontend/index.html` to load asynchronously via `rel="preload" as="style"` + `onload` with a `<noscript>` fallback.
+- **`4b1c409`** — Added the verified mobile Lighthouse audit screenshot (`docs/screenshots/lighthouse-mobile.png`: Performance `95`, Accessibility `100`, Best Practices `100`, SEO `92`).
+- Confirmed live `Meterline CI` green (`completed` / `success`) via GitHub Actions API on `4b1c409` ([Run #51980832534](https://github.com/ragapriya-dev/Llm-cost-optimizer/actions/runs/51980832534)) and the 4 preceding commits.
 
 **Learned:**
 - Frontend and backend production deployments need correct API base URLs and proxy/routing configuration so requests reach the backend instead of hitting the frontend host.
 - Public share URLs must use stable production domains and handle preview environments consistently.
 - CI runner OS images and Python version pinning affect build reliability (`ubuntu-24.04` for Python `3.12.8`).
 - Automated linting (ESLint/Ruff), TypeScript type checking, and unit/integration tests help catch regressions early.
+- Loading external Google Fonts asynchronously via `rel="preload" as="style"` removes a render-blocking stylesheet from the critical rendering path while preserving typography and fallbacks.
 
 **Stuck on:**
 - Production API routing and environment configuration causing frontend requests to misroute before the Vercel external rewrite fix (`4416b3d`, `f226a6b`).
 - Public share URL normalization: `d32acfb` gated normalization behind `ENVIRONMENT == "production"`, allowing preview URLs to leak in `development`; `5a35875` fixed normalization regardless of `ENVIRONMENT`.
 - Calculator state reset leaving previous report inputs populated before `7572c0b`.
 - GitHub Actions CI runner compatibility with Python `3.12.8` and Node 20 deprecation warnings (`232448e`).
+- Automated browser screenshot capture was blocked because Chrome DevTools remote debugging (`DevToolsActivePort`) was unavailable; screenshots were captured manually and renamed from timestamp / double-extension (`calculator.png.png`) filenames before committing.
 
-**Tomorrow:** Review remaining submission items (pending screenshots, demo video, mobile Lighthouse audit, 3 genuine customer interviews in `CUSTOMER_CONVERSATIONS.md`, and confirming remote CI passes on `232448e`).
+**Tomorrow:** Pending — remaining open items are 3 genuine customer interviews (`CUSTOMER_CONVERSATIONS.md`), optional live `AI_API_KEY` / `RESEND_API_KEY` setup on Render, aligning live Render `ENVIRONMENT` (`development` vs. `production` in `backend/render.yaml`), and genuine commit activity on additional days toward the 5-day goal.
 
 ## Day 5 — Pending (date not yet confirmed)
 

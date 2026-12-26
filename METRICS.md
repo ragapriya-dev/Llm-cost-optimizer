@@ -27,7 +27,10 @@
 - **Email delivery status breakdown:** Ratio of `sent` vs `not_configured` vs `failed` stored in `leads.email_status`.
 - **Public privacy check:** 0 instances of `email`, `company_name`, `role`, or `monthly_spend_band` in `public_snapshot` or OG PNG bytes.
 
-## 5. Performance Targets (Mobile Lighthouse)
-- **Performance:** `≥ 85` (not yet measured on live browser/deployed URL)
-- **Accessibility:** `≥ 90` (not yet measured on live browser/deployed URL)
-- **Best Practices:** `≥ 90` (not yet measured on live browser/deployed URL)
+## 5. Performance Results (Mobile Lighthouse)
+Measured on the live production URL (`https://llm-cost-optimizer-navy.vercel.app/`), documented in [`docs/screenshots/lighthouse-mobile.png`](docs/screenshots/lighthouse-mobile.png):
+
+- **Performance:** `95` *(target `≥ 85` — **PASS**)*
+- **Accessibility:** `100` *(target `≥ 90` — **PASS**)*
+- **Best Practices:** `100` *(target `≥ 90` — **PASS**)*
+- **SEO:** `92`
