@@ -269,3 +269,69 @@ def test_rate_limiter_blocks_excess_requests():
     assert rate_limiter.allow("test_bucket", "1.2.3.4", 2, 60) is False
     # Different IP is unaffected
     assert rate_limiter.allow("test_bucket", "5.6.7.8", 2, 60) is True
+
+
+@pytest.mark.asyncio
+async def test_ai_intake_openai_payload_uses_max_completion_tokens():
+    settings = Settings(ai_api_key="sk-test-payload-key", ai_model="gpt-6-luna")
+    guard = DailySpendGuard(daily_cap_usd=Decimal("5.00"), estimated_max_request_cost_usd=Decimal("0.10"))
+    captured_body: dict = {}
+
+    async def ok_handler(request: httpx.Request) -> httpx.Response:
+        captured_body.update(json.loads(request.content.decode("utf-8")))
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": VALID_AI_JSON}}],
+                "usage": {"prompt_tokens": 300, "completion_tokens": 150},
+            },
+        )
+
+    transport = httpx.MockTransport(ok_handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        res = await extract_workloads_from_text(
+            description="We run a customer support bot with 40,000 chats a month.",
+            settings=settings,
+            spend_guard=guard,
+            http_client=client,
+        )
+
+    assert res.success is True
+    assert captured_body["model"] == "gpt-6-luna"
+    assert captured_body["max_completion_tokens"] == 1200
+    assert "max_tokens" not in captured_body
+    assert "temperature" not in captured_body
+    assert guard.snapshot()["reserved_usd"] == "0.0000"
+
+
+@pytest.mark.asyncio
+async def test_ai_intake_http_status_error_logs_safely_without_secrets(caplog):
+    secret_key = "sk-super-secret-do-not-log-12345"
+    prompt_text = "Confidential internal workload prompt 998877"
+    settings = Settings(ai_api_key=secret_key, ai_model="gpt-6-luna")
+    guard = DailySpendGuard(daily_cap_usd=Decimal("5.00"), estimated_max_request_cost_usd=Decimal("0.10"))
+
+    async def error_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(400, json={"error": {"message": "Bad request"}})
+
+    transport = httpx.MockTransport(error_handler)
+    with caplog.at_level("WARNING", logger="app.services.ai_intake"):
+        async with httpx.AsyncClient(transport=transport) as client:
+            res = await extract_workloads_from_text(
+                description=prompt_text,
+                settings=settings,
+                spend_guard=guard,
+                http_client=client,
+            )
+
+    assert res.success is False
+    assert res.fallback_to_manual is True
+    assert res.error_code == "ai_upstream_error"
+    assert "HTTP 400" in (res.error_message or "")
+    assert guard.snapshot()["reserved_usd"] == "0.0000"
+
+    combined_logs = " ".join(record.getMessage() for record in caplog.records)
+    assert "status_code=400" in combined_logs
+    assert secret_key not in combined_logs
+    assert "Authorization" not in combined_logs
+    assert prompt_text not in combined_logs

@@ -12,6 +12,7 @@ Responsibilities:
 """
 
 import json
+import logging
 import re
 import uuid
 from decimal import Decimal
@@ -23,6 +24,8 @@ from app.config import Settings
 from app.data.catalog import MODELS, get_model
 from app.schemas.workload import AIIntakePayload, AIIntakeResponse, WorkloadLine
 from app.services.spend_guard import DailySpendGuard, SpendCapExceededError
+
+logger = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = """You are a structured data extraction assistant for Meterline, an LLM cost optimizer.
 Your ONLY job is to extract structured LLM workload specifications from a user's plain-English description into valid JSON.
@@ -246,8 +249,7 @@ async def extract_workloads_from_text(
                 },
                 json={
                     "model": settings.ai_model,
-                    "temperature": 0,
-                    "max_tokens": 1200,
+                    "max_completion_tokens": 1200,
                     "response_format": {"type": "json_object"},
                     "messages": [
                         {"role": "system", "content": SYSTEM_PROMPT},
@@ -278,8 +280,31 @@ async def extract_workloads_from_text(
                 "The AI extraction request timed out. Please try again or continue with the manual workload builder."
             ),
         )
-    except httpx.HTTPError:
+    except httpx.HTTPStatusError as exc:
         spend_guard.release(day_key, reserved)
+        logger.warning(
+            "AI intake upstream HTTP error (provider=%s, model=%s, status_code=%s)",
+            settings.ai_provider,
+            settings.ai_model,
+            exc.response.status_code,
+        )
+        return AIIntakeResponse(
+            success=False,
+            fallback_to_manual=True,
+            error_code="ai_upstream_error",
+            error_message=(
+                f"Configured AI provider returned HTTP {exc.response.status_code}. "
+                "Please continue with the manual workload builder."
+            ),
+        )
+    except httpx.HTTPError as exc:
+        spend_guard.release(day_key, reserved)
+        logger.warning(
+            "AI intake upstream connection error (provider=%s, model=%s, error_type=%s)",
+            settings.ai_provider,
+            settings.ai_model,
+            type(exc).__name__,
+        )
         return AIIntakeResponse(
             success=False,
             fallback_to_manual=True,
