@@ -12,7 +12,7 @@ import type {
   WorkloadLine,
 } from "../types/api";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://llm-cost-optimizer-api-kagk.onrender.com").replace(/\/$/, "");
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 
 export class ApiError extends Error {
   status: number;
