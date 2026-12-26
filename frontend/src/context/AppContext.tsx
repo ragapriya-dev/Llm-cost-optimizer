@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import type { CatalogResponse, DraftState, OptimizationResponse, WorkloadLine } from "../types/api";
 import { api } from "../lib/api";
 import { clearDraft, getInitialDraft, loadDraft, saveDraft } from "../lib/storage";
+import { createBlankWorkload } from "../lib/constants";
 import { VERIFIED_CATALOG } from "../data/verifiedCatalog";
 
 export type DataSourceMode = "api" | "local_snapshot";
@@ -26,6 +27,8 @@ interface AppContextValue {
   removeWorkload: (id: string) => void;
   confirmReview: () => void;
   resetDraft: () => void;
+  startFreshAudit: () => void;
+  calculatorResetCount: number;
   lastResult: OptimizationResponse | null;
   calculationSource: DataSourceMode | null;
   setLastResult: (res: OptimizationResponse | null, source?: DataSourceMode) => void;
@@ -42,6 +45,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [lastResult, setLastResultState] = useState<OptimizationResponse | null>(null);
   const [calculationSource, setCalculationSource] = useState<DataSourceMode | null>(null);
+  const [calculatorResetCount, setCalculatorResetCount] = useState<number>(0);
 
   const setLastResult = useCallback((res: OptimizationResponse | null, source?: DataSourceMode) => {
     setLastResultState(res);
@@ -157,6 +161,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     clearDraft();
     setDraft(getInitialDraft());
     setLastResult(null);
+    setCalculatorResetCount((c) => c + 1);
+  }, [setLastResult]);
+
+  const startFreshAudit = useCallback(() => {
+    clearDraft();
+    setDraft({
+      workloads: [createBlankWorkload()],
+      inferredMap: {},
+      inferenceNotesMap: {},
+      assumptionsSummary: "",
+      source: "manual",
+      reviewedConfirmed: false,
+    });
+    setLastResult(null);
+    setCalculatorResetCount((c) => c + 1);
   }, [setLastResult]);
 
   return (
@@ -176,6 +195,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         removeWorkload,
         confirmReview,
         resetDraft,
+        startFreshAudit,
+        calculatorResetCount,
         lastResult,
         calculationSource,
         setLastResult,

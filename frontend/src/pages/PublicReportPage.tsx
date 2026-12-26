@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, Check, Copy, Loader2, ShieldCheck } from "lucide-react";
 import type { PublicReportResponse } from "../types/api";
+import { useApp } from "../context/AppContext";
 import { api, ApiError } from "../lib/api";
 import { formatInt, formatQuality, formatTaskType, formatUsd } from "../lib/constants";
 import { SavingsCharts } from "../components/SavingsCharts";
@@ -10,10 +11,17 @@ import { StatsCard } from "../components/StatsCard";
 
 export const PublicReportPage: React.FC = () => {
   const { reportId } = useParams<{ reportId: string }>();
+  const navigate = useNavigate();
+  const { startFreshAudit } = useApp();
   const [report, setReport] = useState<PublicReportResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const handleRunOwnAudit = () => {
+    startFreshAudit();
+    navigate("/calculator");
+  };
 
   useEffect(() => {
     if (!reportId) return;
@@ -65,10 +73,10 @@ export const PublicReportPage: React.FC = () => {
         <StatusBanner tone="error" title="Report unavailable">
           {error ?? "This report link could not be found."}
         </StatusBanner>
-        <Link to="/calculator" className="btn-primary">
+        <button type="button" onClick={handleRunOwnAudit} className="btn-primary">
           Run Your Own Analysis
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        </button>
       </div>
     );
   }
@@ -93,10 +101,10 @@ export const PublicReportPage: React.FC = () => {
             {copied ? <Check className="h-3.5 w-3.5 text-savings" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? "Copied link" : "Copy share URL"}
           </button>
-          <Link to="/calculator" className="btn-primary !py-2 !text-xs">
+          <button type="button" onClick={handleRunOwnAudit} className="btn-primary !py-2 !text-xs">
             Run Your Own Audit
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </button>
         </div>
       </div>
 

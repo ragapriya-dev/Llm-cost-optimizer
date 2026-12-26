@@ -367,21 +367,159 @@ describe("Meterline frontend", () => {
       catalog_verification_date: "2026-12-23",
     };
 
-    vi.spyOn(globalThis, "fetch").mockResolvedValue({
-      ok: true,
-      json: async () => publicReport,
-    } as Response);
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      if (String(url).includes("/api/catalog")) {
+        return { ok: true, json: async () => MOCK_CATALOG } as Response;
+      }
+      return { ok: true, json: async () => publicReport } as Response;
+    });
 
     render(
-      <MemoryRouter initialEntries={["/report/rpt_public_safe_123456"]}>
-        <Routes>
-          <Route path="/report/:reportId" element={<PublicReportPage />} />
-        </Routes>
-      </MemoryRouter>
+      <AppProvider>
+        <MemoryRouter initialEntries={["/report/rpt_public_safe_123456"]}>
+          <Routes>
+            <Route path="/report/:reportId" element={<PublicReportPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AppProvider>
     );
 
     expect(await screen.findByText(/Public PII-free snapshot/i)).toBeInTheDocument();
     expect(screen.getByText(/Nightly Classifier/i)).toBeInTheDocument();
     expect(screen.queryByText(/secret@company\.com/i)).not.toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalled();
+  });
+
+  it("clears previous draft, AI notes, and results when clicking Run Your Own Audit", async () => {
+    saveDraft({
+      workloads: [
+        {
+          id: "prev-1",
+          label: "Old Customer Report Bot",
+          provider: "openai",
+          model: "gpt-6.3-astra",
+          monthly_requests: 90000,
+          avg_input_tokens: 3500,
+          avg_output_tokens: 700,
+          task_type: "code_generation",
+          quality_requirement: "must_stay_frontier",
+          repeated_prefix_pct: 75,
+          batch_eligible_pct: 40,
+        },
+        {
+          id: "prev-2",
+          label: "Old Batch Job",
+          provider: "openai",
+          model: "gpt-6-luna",
+          monthly_requests: 200000,
+          avg_input_tokens: 900,
+          avg_output_tokens: 150,
+          task_type: "classification_extraction",
+          quality_requirement: "cheapest_that_works",
+          repeated_prefix_pct: 0,
+          batch_eligible_pct: 100,
+        },
+      ],
+      inferredMap: { "prev-1": ["avg_input_tokens"] },
+      inferenceNotesMap: { "prev-1": "Previous report AI assumption." },
+      assumptionsSummary: "Old summary.",
+      source: "ai",
+      reviewedConfirmed: true,
+    });
+
+    const publicReport: PublicReportResponse = {
+      report_id: "rpt_shared_readonly_1234",
+      created_at: "2026-12-23T00:00:00Z",
+      current_monthly_spend_usd: 1520,
+      optimized_monthly_spend_usd: 13.88,
+      meterline_monthly_spend_usd: 11.1,
+      monthly_savings_usd: 1506.12,
+      annual_savings_usd: 18073.44,
+      savings_pct: 99.1,
+      levers: {
+        model_downgrade_usd: 1450,
+        routing_usd: 0,
+        prompt_caching_usd: 30,
+        batch_processing_usd: 26.12,
+        meterline_committed_usd: 2.78,
+      },
+      show_meterline_cta: true,
+      show_low_savings_alert_cta: false,
+      meterline_discount_disclosure: "Flat 20% assumption.",
+      optimization_sequence: [],
+      workloads: [
+        {
+          label: "Nightly Classifier",
+          task_type: "classification_extraction",
+          quality_requirement: "cheapest_that_works",
+          monthly_requests: 100000,
+          avg_input_tokens: 1000,
+          avg_output_tokens: 100,
+          current_provider: "OpenAI",
+          current_model: "gpt-6.3-astra",
+          current_model_display: "GPT-6.3 Astra",
+          current_monthly_cost_usd: 1200,
+          recommended_provider: "OpenAI",
+          recommended_model: "gpt-6-luna",
+          recommended_model_display: "GPT-6 Luna",
+          optimized_monthly_cost_usd: 200,
+          monthly_savings_usd: 1000,
+          recommendation_explanation: "Save $1,000.00/mo.",
+        },
+      ],
+      og_image_url: "https://llm-cost-optimizer-api-kagk.onrender.com/api/reports/rpt_shared_readonly_1234/og.png",
+      catalog_verification_date: "2026-12-23",
+    };
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+      // Ensure shared report is never deleted or modified.
+      expect(init?.method ?? "GET").toBe("GET");
+      if (String(url).includes("/api/catalog")) {
+        return { ok: true, json: async () => MOCK_CATALOG } as Response;
+      }
+      return { ok: true, json: async () => publicReport } as Response;
+    });
+
+    const user = userEvent.setup();
+    render(
+      <AppProvider>
+        <MemoryRouter initialEntries={["/report/rpt_shared_readonly_1234"]}>
+          <Routes>
+            <Route path="/report/:reportId" element={<PublicReportPage />} />
+            <Route path="/calculator" element={<CalculatorPage />} />
+            <Route path="/results" element={<ResultsPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AppProvider>
+    );
+
+    const runBtn = await screen.findByRole("button", { name: /Run Your Own Audit/i });
+    await user.click(runBtn);
+
+    // Navigated to fresh calculator with zero leftover previous inputs/notes
+    expect(await screen.findByRole("heading", { name: /Workload Builder/i })).toBeInTheDocument();
+    expect(screen.queryByDisplayValue("Old Customer Report Bot")).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue("Old Batch Job")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Previous report AI assumption/i)).not.toBeInTheDocument();
+
+    // Draft in state/localStorage is reset to 1 fresh blank manual workload
+    await waitFor(() => {
+      const fresh = loadDraft();
+      expect(fresh.workloads).toHaveLength(1);
+      expect(fresh.workloads[0].label).toBe("");
+      expect(fresh.workloads[0].monthly_requests).toBe(0);
+      expect(fresh.workloads[0].avg_input_tokens).toBe(0);
+      expect(fresh.workloads[0].avg_output_tokens).toBe(0);
+      expect(fresh.workloads[0].repeated_prefix_pct).toBe(0);
+      expect(fresh.workloads[0].batch_eligible_pct).toBe(0);
+      expect(fresh.inferredMap).toEqual({});
+      expect(fresh.inferenceNotesMap).toEqual({});
+      expect(fresh.assumptionsSummary).toBe("");
+      expect(fresh.source).toBe("manual");
+      expect(fresh.reviewedConfirmed).toBe(false);
+    });
+
+    // Only GET calls occurred (no mutation/deletion of shared report)
+    expect(fetchSpy).toHaveBeenCalled();
   });
 });

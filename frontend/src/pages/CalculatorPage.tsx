@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, RotateCcw, Sparkles } from "lucide-react";
 import { useApp } from "../context/AppContext";
@@ -7,9 +7,13 @@ import { StatusBanner, StepProgress } from "../components/StatusBadges";
 import { AddWorkloadButton, WorkloadEditorCard, validateWorkloads } from "../components/WorkloadEditorCard";
 
 export const CalculatorPage: React.FC = () => {
-  const { catalog, catalogLoading, catalogError, catalogSource, reloadCatalog, draft, lastSavedAt, updateWorkload, addWorkload, removeWorkload, resetDraft } = useApp();
+  const { catalog, catalogLoading, catalogError, catalogSource, reloadCatalog, draft, lastSavedAt, calculatorResetCount, updateWorkload, addWorkload, removeWorkload, resetDraft } = useApp();
   const [errors, setErrors] = useState<Record<string, Record<string, string>>>({});
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setErrors({});
+  }, [calculatorResetCount]);
 
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();

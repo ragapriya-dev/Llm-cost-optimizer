@@ -45,6 +45,22 @@ export function formatInt(value: number): string {
   return new Intl.NumberFormat("en-US").format(value);
 }
 
+export function createBlankWorkload(): WorkloadLine {
+  return {
+    id: `wl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    label: "",
+    provider: "openai",
+    model: "gpt-6.3-astra",
+    monthly_requests: 0,
+    avg_input_tokens: 0,
+    avg_output_tokens: 0,
+    task_type: "chat",
+    quality_requirement: "good_enough",
+    repeated_prefix_pct: 0,
+    batch_eligible_pct: 0,
+  };
+}
+
 export function createDefaultWorkload(index = 1): WorkloadLine {
   return {
     id: `wl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
