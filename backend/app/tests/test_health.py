@@ -1,6 +1,7 @@
 """Phase 1 backend foundation tests: health check, CORS headers, and error envelope."""
 
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 

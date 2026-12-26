@@ -508,14 +508,13 @@ export function optimizeSingleWorkloadLocal(rawWorkload: WorkloadLine): Workload
 
   let primaryReqs = workload.monthly_requests;
   let routedReqs = 0;
-  let afterRoutingCost = afterDowngradeCost;
   let routingSaving = 0;
   let routingDetail: RoutingDetail;
 
   if (plan.routedModel && plan.routedFraction > 0) {
     primaryReqs = workload.monthly_requests * (1 - plan.routedFraction);
     routedReqs = workload.monthly_requests * plan.routedFraction;
-    afterRoutingCost =
+    const afterRoutingCost =
       calculateStandardCost(selectedModel, primaryReqs, workload.avg_input_tokens, workload.avg_output_tokens) +
       calculateStandardCost(plan.routedModel, routedReqs, workload.avg_input_tokens, workload.avg_output_tokens);
     routingSaving = Math.max(0, afterDowngradeCost - afterRoutingCost);

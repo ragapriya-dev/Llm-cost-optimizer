@@ -13,10 +13,16 @@ export const PublicReportPage: React.FC = () => {
   const { reportId } = useParams<{ reportId: string }>();
   const navigate = useNavigate();
   const { startFreshAudit } = useApp();
-  const [report, setReport] = useState<PublicReportResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [fetchState, setFetchState] = useState<{
+    reportId: string | undefined;
+    report: PublicReportResponse | null;
+    error: string | null;
+  }>({ reportId: undefined, report: null, error: null });
   const [copied, setCopied] = useState(false);
+
+  const loading = Boolean(reportId) && fetchState.reportId !== reportId;
+  const report = fetchState.reportId === reportId ? fetchState.report : null;
+  const error = fetchState.reportId === reportId ? fetchState.error : null;
 
   const handleRunOwnAudit = () => {
     startFreshAudit();
@@ -25,16 +31,25 @@ export const PublicReportPage: React.FC = () => {
 
   useEffect(() => {
     if (!reportId) return;
-    setLoading(true);
-    setError(null);
+    let cancelled = false;
     api
       .getPublicReport(reportId)
       .then((data) => {
-        setReport(data);
+        if (cancelled) return;
+        setFetchState({ reportId, report: data, error: null });
         document.title = `Meterline Report: ${formatUsd(data.monthly_savings_usd, 0)}/mo Savings`;
       })
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Report could not be loaded."))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (cancelled) return;
+        setFetchState({
+          reportId,
+          report: null,
+          error: err instanceof ApiError ? err.message : "Report could not be loaded.",
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [reportId]);
 
   const handleCopy = async () => {

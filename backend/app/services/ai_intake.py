@@ -11,10 +11,11 @@ Responsibilities:
 - Never perform cost arithmetic inside the LLM.
 """
 
-from decimal import Decimal
 import json
 import re
 import uuid
+from decimal import Decimal
+
 import httpx
 from pydantic import ValidationError
 

@@ -5,7 +5,9 @@ Never pretends an email was sent when RESEND_API_KEY is missing.
 
 import html
 from typing import Literal
+
 import httpx
+
 from app.config import Settings
 
 

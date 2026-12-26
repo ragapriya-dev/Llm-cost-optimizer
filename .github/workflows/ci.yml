@@ -16,9 +16,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version-file: "backend/.python-version"
       - name: Install backend dependencies
         run: pip install -r requirements.txt
+      - name: Lint backend with Ruff
+        run: ruff check app tests
       - name: Run backend pytest suites
         run: pytest tests app/tests -v
 
@@ -36,7 +38,11 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install frontend dependencies
         run: npm ci
+      - name: Lint frontend with ESLint
+        run: npm run lint
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
       - name: Run Vitest suite
         run: npm test
-      - name: Typecheck and production build
+      - name: Production build
         run: npm run build

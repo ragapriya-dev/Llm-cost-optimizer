@@ -7,8 +7,9 @@
   never query the `leads` table.
 """
 
-from datetime import datetime, timezone
 import secrets
+from datetime import datetime, timezone
+
 import httpx
 
 from app.config import Settings

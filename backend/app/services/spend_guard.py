@@ -13,9 +13,10 @@ How concurrent bypass is prevented:
    floor(cap / estimated_max_request_cost) reservations can succeed concurrently.
 """
 
+import threading
 from datetime import datetime, timezone
 from decimal import Decimal
-import threading
+
 import httpx
 
 

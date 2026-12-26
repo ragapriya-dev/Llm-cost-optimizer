@@ -1,6 +1,7 @@
 """Deterministic cost engine tests covering all required scenarios and edge cases."""
 
 from decimal import Decimal
+
 import pytest
 from pydantic import ValidationError
 

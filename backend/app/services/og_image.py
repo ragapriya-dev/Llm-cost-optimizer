@@ -4,6 +4,7 @@ Contains ONLY savings metrics and workload counts — never exposes PII.
 """
 
 from io import BytesIO
+
 from PIL import Image, ImageDraw, ImageFont
 
 from app.schemas.workload import PublicReportResponse

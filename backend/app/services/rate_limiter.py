@@ -1,8 +1,8 @@
 """Thread-safe sliding-window per-IP rate limiter."""
 
-from collections import deque
 import threading
 import time
+from collections import deque
 
 
 class RateLimiter:

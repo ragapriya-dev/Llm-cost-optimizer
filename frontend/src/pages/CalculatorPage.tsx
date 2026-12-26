@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, RotateCcw, Sparkles } from "lucide-react";
 import { useApp } from "../context/AppContext";
@@ -8,17 +8,17 @@ import { AddWorkloadButton, WorkloadEditorCard, validateWorkloads } from "../com
 
 export const CalculatorPage: React.FC = () => {
   const { catalog, catalogLoading, catalogError, catalogSource, reloadCatalog, draft, lastSavedAt, calculatorResetCount, updateWorkload, addWorkload, removeWorkload, resetDraft } = useApp();
-  const [errors, setErrors] = useState<Record<string, Record<string, string>>>({});
+  const [errorsState, setErrorsState] = useState<{
+    resetCount: number;
+    map: Record<string, Record<string, string>>;
+  }>({ resetCount: calculatorResetCount, map: {} });
+  const errors = errorsState.resetCount === calculatorResetCount ? errorsState.map : {};
   const navigate = useNavigate();
-
-  useEffect(() => {
-    setErrors({});
-  }, [calculatorResetCount]);
 
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validateWorkloads(draft.workloads, catalog?.models ?? []);
-    setErrors(validation);
+    setErrorsState({ resetCount: calculatorResetCount, map: validation });
     if (Object.keys(validation).length > 0) return;
     navigate("/review");
   };
@@ -89,7 +89,13 @@ export const CalculatorPage: React.FC = () => {
               onUpdate={(patch, clearField) => {
                 updateWorkload(w.id, patch, clearField);
                 if (errors[w.id]) {
-                  setErrors((prev) => ({ ...prev, [w.id]: {} }));
+                  setErrorsState((prev) => ({
+                    resetCount: calculatorResetCount,
+                    map: {
+                      ...(prev.resetCount === calculatorResetCount ? prev.map : {}),
+                      [w.id]: {},
+                    },
+                  }));
                 }
               }}
               onRemove={() => removeWorkload(w.id)}

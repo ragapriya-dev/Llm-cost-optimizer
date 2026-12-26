@@ -1,6 +1,7 @@
 """Phase 3 security, lead capture, Resend email, spend guard, and shareable report tests."""
 
 from datetime import datetime, timezone
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -8,8 +9,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import app
 from app.routers.api import get_repo
-from app.schemas.workload import PublicReportResponse, WorkloadLine
-from app.services.cost_engine import optimize_workloads
+from app.schemas.workload import PublicReportResponse
 from app.services.email_service import send_report_email
 from app.services.rate_limiter import rate_limiter
 from app.services.storage import (

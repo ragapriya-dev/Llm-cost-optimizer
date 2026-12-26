@@ -7,7 +7,6 @@ from typing import Literal
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 PRODUCTION_FRONTEND_URL = "https://llm-cost-optimizer-navy.vercel.app"
 PRODUCTION_API_URL = "https://llm-cost-optimizer-api-kagk.onrender.com"
 

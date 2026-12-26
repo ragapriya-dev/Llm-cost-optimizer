@@ -15,8 +15,8 @@ CRITICAL DESIGN RULES:
     6. Meterline committed-capacity savings (disclosed flat 20% off optimized list spend)
 """
 
-from decimal import Decimal, ROUND_HALF_UP
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 
 from app.data.catalog import (
     MODELS,
@@ -24,7 +24,6 @@ from app.data.catalog import (
     TIER_RANK,
     VERIFICATION_DATE,
     ModelSpec,
-    QualityTier,
     TaskType,
     get_model,
 )

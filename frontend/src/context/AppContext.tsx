@@ -34,6 +34,9 @@ interface AppContextValue {
   setLastResult: (res: OptimizationResponse | null, source?: DataSourceMode) => void;
 }
 
+const formatSavedTime = () =>
+  new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -42,7 +45,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [catalogSource, setCatalogSource] = useState<DataSourceMode>("api");
   const [draft, setDraft] = useState<DraftState>(() => loadDraft());
-  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(() => formatSavedTime());
   const [lastResult, setLastResultState] = useState<OptimizationResponse | null>(null);
   const [calculationSource, setCalculationSource] = useState<DataSourceMode | null>(null);
   const [calculatorResetCount, setCalculatorResetCount] = useState<number>(0);
@@ -72,22 +75,45 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   useEffect(() => {
-    reloadCatalog();
-  }, [reloadCatalog]);
+    let cancelled = false;
+    api
+      .getCatalog()
+      .then((data) => {
+        if (cancelled) return;
+        setCatalog(data);
+        setCatalogSource("api");
+        setCatalogLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        // Honest fallback: use verified bundled snapshot so Phase 2 calculator remains functional offline.
+        setCatalog(VERIFIED_CATALOG);
+        setCatalogSource("local_snapshot");
+        setCatalogError(null);
+        setCatalogLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     saveDraft(draft);
-    setLastSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
   }, [draft]);
 
+  const commitDraft = useCallback((updater: DraftState | ((prev: DraftState) => DraftState)) => {
+    setDraft(updater);
+    setLastSavedAt(formatSavedTime());
+  }, []);
+
   const setWorkloads = useCallback((workloads: WorkloadLine[], source: "manual" | "ai" = "manual") => {
-    setDraft((prev) => ({
+    commitDraft((prev) => ({
       ...prev,
       workloads,
       source,
       reviewedConfirmed: false,
     }));
-  }, []);
+  }, [commitDraft]);
 
   const applyAIDraft = useCallback(
     (payload: {
@@ -96,7 +122,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       inferenceNotesMap: Record<string, string>;
       assumptionsSummary: string;
     }) => {
-      setDraft({
+      commitDraft({
         workloads: payload.workloads,
         inferredMap: payload.inferredMap,
         inferenceNotesMap: payload.inferenceNotesMap,
@@ -106,12 +132,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
       setLastResult(null);
     },
-    [setLastResult]
+    [commitDraft, setLastResult]
   );
 
   const updateWorkload = useCallback(
     (id: string, patch: Partial<WorkloadLine>, clearInferredField?: string) => {
-      setDraft((prev) => {
+      commitDraft((prev) => {
         const nextWorkloads = prev.workloads.map((w) => (w.id === id ? { ...w, ...patch } : w));
         const nextInferred = { ...prev.inferredMap };
         if (clearInferredField && nextInferred[id]) {
@@ -125,19 +151,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         };
       });
     },
-    []
+    [commitDraft]
   );
 
   const addWorkload = useCallback((workload: WorkloadLine) => {
-    setDraft((prev) => ({
+    commitDraft((prev) => ({
       ...prev,
       workloads: [...prev.workloads, workload],
       reviewedConfirmed: false,
     }));
-  }, []);
+  }, [commitDraft]);
 
   const removeWorkload = useCallback((id: string) => {
-    setDraft((prev) => {
+    commitDraft((prev) => {
       const next = prev.workloads.filter((w) => w.id !== id);
       const nextInferred = { ...prev.inferredMap };
       delete nextInferred[id];
@@ -151,22 +177,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         reviewedConfirmed: false,
       };
     });
-  }, []);
+  }, [commitDraft]);
 
   const confirmReview = useCallback(() => {
-    setDraft((prev) => ({ ...prev, reviewedConfirmed: true }));
-  }, []);
+    commitDraft((prev) => ({ ...prev, reviewedConfirmed: true }));
+  }, [commitDraft]);
 
   const resetDraft = useCallback(() => {
     clearDraft();
-    setDraft(getInitialDraft());
+    commitDraft(getInitialDraft());
     setLastResult(null);
     setCalculatorResetCount((c) => c + 1);
-  }, [setLastResult]);
+  }, [commitDraft, setLastResult]);
 
   const startFreshAudit = useCallback(() => {
     clearDraft();
-    setDraft({
+    commitDraft({
       workloads: [createBlankWorkload()],
       inferredMap: {},
       inferenceNotesMap: {},
@@ -176,7 +202,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
     setLastResult(null);
     setCalculatorResetCount((c) => c + 1);
-  }, [setLastResult]);
+  }, [commitDraft, setLastResult]);
 
   return (
     <AppContext.Provider

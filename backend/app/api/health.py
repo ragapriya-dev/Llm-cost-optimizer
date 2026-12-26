@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends
 
 from app.config import Settings, get_settings
 from app.data.catalog import VERIFICATION_DATE
-from app.services.spend_guard import DailySpendGuard
 from app.routers.api import get_spend_guard
+from app.services.spend_guard import DailySpendGuard
 
 health_router = APIRouter(tags=["health"])
 

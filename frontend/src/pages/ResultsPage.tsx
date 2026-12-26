@@ -21,31 +21,48 @@ import { StatsCard } from "../components/StatsCard";
 
 export const ResultsPage: React.FC = () => {
   const { draft, lastResult, calculationSource, setLastResult } = useApp();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [fetchState, setFetchState] = useState<{
+    workloadsRef: typeof draft.workloads | null;
+    error: string | null;
+  }>({ workloadsRef: null, error: null });
   const [shareLoading, setShareLoading] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [reportId, setReportId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const shouldAutoFetch = !lastResult && draft.reviewedConfirmed && draft.workloads.length > 0;
+  const settledForCurrent = fetchState.workloadsRef === draft.workloads;
+  const loading = shouldAutoFetch && !settledForCurrent;
+  const error = shouldAutoFetch && settledForCurrent ? fetchState.error : null;
+
   useEffect(() => {
-    if (!lastResult && draft.reviewedConfirmed && draft.workloads.length > 0) {
-      setLoading(true);
-      setError(null);
-      api
-        .optimize(draft.workloads)
-        .then((res) => setLastResult(res, "api"))
-        .catch((err) => {
-          if (err instanceof ApiError && err.status === 0) {
-            setLastResult(optimizeWorkloadsLocal(draft.workloads), "local_snapshot");
-          } else {
-            setError(err instanceof ApiError ? err.message : "Could not calculate results.");
-          }
-        })
-        .finally(() => setLoading(false));
-    }
-  }, [lastResult, draft.reviewedConfirmed, draft.workloads, setLastResult]);
+    if (!shouldAutoFetch) return;
+    let cancelled = false;
+    const workloadsSnapshot = draft.workloads;
+    api
+      .optimize(workloadsSnapshot)
+      .then((res) => {
+        if (cancelled) return;
+        setFetchState({ workloadsRef: workloadsSnapshot, error: null });
+        setLastResult(res, "api");
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (err instanceof ApiError && err.status === 0) {
+          setFetchState({ workloadsRef: workloadsSnapshot, error: null });
+          setLastResult(optimizeWorkloadsLocal(workloadsSnapshot), "local_snapshot");
+        } else {
+          setFetchState({
+            workloadsRef: workloadsSnapshot,
+            error: err instanceof ApiError ? err.message : "Could not calculate results.",
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [shouldAutoFetch, draft.workloads, setLastResult]);
 
   const handleQuickShare = async () => {
     setShareLoading(true);

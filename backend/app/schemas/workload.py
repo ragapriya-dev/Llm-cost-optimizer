@@ -1,6 +1,7 @@
 """Pydantic schemas for workloads, AI intake, optimization results, leads, reports, and alerts."""
 
 from typing import Literal
+
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 ProviderId = Literal["openai", "anthropic", "google", "mistral", "deepseek", "groq"]

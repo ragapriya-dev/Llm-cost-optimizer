@@ -1,22 +1,22 @@
 """Tests for AI JSON validation, timeouts, concurrency-safe $5 cap, PII stripping, OG image, and APIs."""
 
+import json
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
-import json
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import app
+from app.schemas.workload import WorkloadLine
 from app.services.ai_intake import extract_workloads_from_text, parse_and_validate_ai_json
 from app.services.cost_engine import optimize_workloads
 from app.services.og_image import render_report_og_png
 from app.services.rate_limiter import rate_limiter
 from app.services.spend_guard import DailySpendGuard, SpendCapExceededError
 from app.services.storage import build_public_report_snapshot
-from app.schemas.workload import WorkloadLine
-
 
 VALID_AI_JSON = json.dumps(
     {
