@@ -31,7 +31,13 @@ export const PublicReportPage: React.FC = () => {
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      const origin =
+        import.meta.env.VITE_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+        (window.location.hostname.endsWith(".vercel.app")
+          ? "https://llm-cost-optimizer-navy.vercel.app"
+          : window.location.origin);
+      const url = reportId ? `${origin}/report/${reportId}` : window.location.href;
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

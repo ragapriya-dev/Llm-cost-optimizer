@@ -128,7 +128,7 @@ async def create_report(
     except StorageRequestError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    share_url = f"{settings.frontend_url.rstrip('/')}/report/{saved.report_id}"
+    share_url = f"{settings.canonical_share_base_url}/report/{saved.report_id}"
     return CreateReportResponse(
         report_id=saved.report_id,
         share_url=share_url,
@@ -206,7 +206,7 @@ async def share_preview_html(
     if report is None:
         raise HTTPException(status_code=404, detail="Report not found.")
 
-    frontend_url = f"{settings.frontend_url.rstrip('/')}/report/{report.report_id}"
+    frontend_url = f"{settings.canonical_share_base_url}/report/{report.report_id}"
     og_image = html.escape(report.og_image_url, quote=True)
     safe_url = html.escape(frontend_url, quote=True)
     title = html.escape(
@@ -277,7 +277,7 @@ async def capture_lead(
     except StorageRequestError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    share_url = f"{settings.frontend_url.rstrip('/')}/report/{saved_report.report_id}"
+    share_url = f"{settings.canonical_share_base_url}/report/{saved_report.report_id}"
     email_status = await send_report_email(
         settings=settings,
         to_email=str(payload.email),

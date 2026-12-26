@@ -8,6 +8,9 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+PRODUCTION_FRONTEND_URL = "https://llm-cost-optimizer-navy.vercel.app"
+
+
 class Settings(BaseSettings):
     """Runtime settings for the Meterline FastAPI service."""
 
@@ -19,9 +22,24 @@ class Settings(BaseSettings):
     )
 
     environment: Literal["development", "staging", "production", "test"] = "development"
-    frontend_url: str = "http://localhost:5173"
+    frontend_url: str = PRODUCTION_FRONTEND_URL
     public_api_url: str = "http://localhost:8000"
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,https://llm-cost-optimizer-mz9s6cs4d-campus-swap3.vercel.app"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,https://llm-cost-optimizer-mz9s6cs4d-campus-swap3.vercel.app,https://llm-cost-optimizer-navy.vercel.app"
+
+    @property
+    def canonical_share_base_url(self) -> str:
+        """Return the stable public frontend origin for shareable report links.
+
+        Prevents immutable/protected Vercel preview deployment URLs from leaking
+        into generated share links, emails, or Open Graph metadata.
+        """
+        raw = self.frontend_url.strip().rstrip("/")
+        if self.environment == "production":
+            if not raw or "localhost" in raw or "127.0.0.1" in raw:
+                return PRODUCTION_FRONTEND_URL
+            if raw.endswith(".vercel.app") and raw != PRODUCTION_FRONTEND_URL:
+                return PRODUCTION_FRONTEND_URL
+        return raw or PRODUCTION_FRONTEND_URL
 
     # Server-side AI intake configuration
     ai_provider: Literal["openai_compatible", "anthropic"] = "openai_compatible"

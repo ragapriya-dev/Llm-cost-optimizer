@@ -263,3 +263,53 @@ def test_invalid_email_rejected_by_server():
     )
     assert res.status_code == 422
     assert res.json()["error"] == "validation_error"
+
+
+def test_share_url_uses_stable_production_domain():
+    from app.config import PRODUCTION_FRONTEND_URL, get_settings
+
+    # Even if Render has an old deployment-specific Vercel preview URL in FRONTEND_URL,
+    # production canonical_share_base_url resolves to the stable production domain.
+    preview_settings = Settings(
+        environment="production",
+        frontend_url="https://llm-cost-optimizer-mz9s6cs4d-campus-swap3.vercel.app/",
+    )
+    assert preview_settings.canonical_share_base_url == PRODUCTION_FRONTEND_URL
+
+    # Local dev continues to work when explicitly set in development mode.
+    dev_settings = Settings(
+        environment="development",
+        frontend_url="http://localhost:5173/",
+    )
+    assert dev_settings.canonical_share_base_url == "http://localhost:5173"
+
+    # End-to-end check on POST /api/reports, POST /api/leads, and GET /share/{id}
+    rate_limiter.reset()
+    fake = _FakeRepo()
+    app.dependency_overrides[get_repo] = lambda: fake
+    app.dependency_overrides[get_settings] = lambda: preview_settings
+    try:
+        client = TestClient(app)
+        created = client.post("/api/reports", json={"workloads": [_sample_workload_dict()]})
+        assert created.status_code == 200
+        body = created.json()
+        expected_url = f"{PRODUCTION_FRONTEND_URL}/report/{body['report_id']}"
+        assert body["share_url"] == expected_url
+
+        share = client.get(f"/share/{body['report_id']}")
+        assert share.status_code == 200
+        assert f'property="og:url" content="{expected_url}"' in share.text
+        assert f'url={expected_url}' in share.text
+
+        lead = client.post(
+            "/api/leads",
+            json={
+                "email": "test@example.com",
+                "report_id": body["report_id"],
+                "workloads": [_sample_workload_dict()],
+            },
+        )
+        assert lead.status_code == 200
+        assert lead.json()["share_url"] == expected_url
+    finally:
+        app.dependency_overrides.clear()
