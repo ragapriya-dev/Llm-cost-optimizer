@@ -8,7 +8,7 @@ import { ReviewPage } from "../pages/ReviewPage";
 import { ResultsPage } from "../pages/ResultsPage";
 import { PublicReportPage } from "../pages/PublicReportPage";
 import { loadDraft, saveDraft } from "../lib/storage";
-import { validateWorkloads } from "../components/WorkloadEditorCard";
+import { validateWorkloads } from "../utils/workloadValidation";
 import type { CatalogResponse, OptimizationResponse, PublicReportResponse } from "../types/api";
 
 const MOCK_CATALOG: CatalogResponse = {

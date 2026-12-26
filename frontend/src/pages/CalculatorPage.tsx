@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, RotateCcw, Sparkles } from "lucide-react";
-import { useApp } from "../context/AppContext";
+import { useApp } from "../context/useApp";
 import { createDefaultWorkload } from "../lib/constants";
 import { StatusBanner, StepProgress } from "../components/StatusBadges";
-import { AddWorkloadButton, WorkloadEditorCard, validateWorkloads } from "../components/WorkloadEditorCard";
+import { AddWorkloadButton, WorkloadEditorCard } from "../components/WorkloadEditorCard";
+import { validateWorkloads } from "../utils/workloadValidation";
 
 export const CalculatorPage: React.FC = () => {
   const { catalog, catalogLoading, catalogError, catalogSource, reloadCatalog, draft, lastSavedAt, calculatorResetCount, updateWorkload, addWorkload, removeWorkload, resetDraft } = useApp();

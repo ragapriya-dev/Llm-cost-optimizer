@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { useApp } from "../context/AppContext";
+import { useApp } from "../context/useApp";
 import { EmailCaptureCard } from "../components/LeadAndAlertForms";
 
 export const SaveReportPage: React.FC = () => {

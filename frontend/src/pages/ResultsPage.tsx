@@ -10,7 +10,7 @@ import {
   Share2,
   ShieldCheck,
 } from "lucide-react";
-import { useApp } from "../context/AppContext";
+import { useApp } from "../context/useApp";
 import { api, ApiError } from "../lib/api";
 import { optimizeWorkloadsLocal } from "../utils/costEngine";
 import { formatInt, formatQuality, formatTaskType, formatUsd } from "../lib/constants";

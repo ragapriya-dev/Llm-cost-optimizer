@@ -6,7 +6,7 @@ import {
   optimizeSingleWorkloadLocal,
   optimizeWorkloadsLocal,
 } from "../utils/costEngine";
-import { validateWorkloads } from "../components/WorkloadEditorCard";
+import { validateWorkloads } from "../utils/workloadValidation";
 import type { WorkloadLine } from "../types/api";
 
 function makeLine(overrides: Partial<WorkloadLine> = {}): WorkloadLine {

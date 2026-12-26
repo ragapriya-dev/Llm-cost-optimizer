@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Loader2, ShieldAlert, SlidersHorizontal, Sparkles } from "lucide-react";
-import { useApp } from "../context/AppContext";
+import { useApp } from "../context/useApp";
 import { api, ApiError } from "../lib/api";
 import { AI_EXAMPLE_PROMPTS } from "../lib/constants";
 import { StatusBanner, StepProgress } from "../components/StatusBadges";

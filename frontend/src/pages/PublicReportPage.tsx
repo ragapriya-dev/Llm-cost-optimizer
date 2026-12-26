@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, Check, Copy, Loader2, ShieldCheck } from "lucide-react";
 import type { PublicReportResponse } from "../types/api";
-import { useApp } from "../context/AppContext";
+import { useApp } from "../context/useApp";
 import { api, ApiError } from "../lib/api";
 import { formatInt, formatQuality, formatTaskType, formatUsd } from "../lib/constants";
 import { SavingsCharts } from "../components/SavingsCharts";

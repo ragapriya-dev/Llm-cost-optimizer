@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { useApp } from "../context/AppContext";
+import { useApp } from "../context/useApp";
 import { PriceAlertCard } from "../components/LeadAndAlertForms";
 
 export const AlertsPage: React.FC = () => {
