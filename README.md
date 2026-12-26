@@ -154,7 +154,7 @@ Open `http://localhost:5173`. Vite proxies `/api` and `/share` to `http://localh
 
 ## Linting, Type Checking, Tests & Build
 
-Current confirmed test suite count: **53 tests** (**35 backend** pytest tests across `backend/tests/` and `backend/app/tests/`, **18 frontend** Vitest tests across `frontend/src/__tests__/`).
+Current confirmed test suite count: **55 tests** (**37 backend** pytest tests across `backend/tests/` and `backend/app/tests/`, **18 frontend** Vitest tests across `frontend/src/__tests__/`).
 
 **Windows (PowerShell):**
 ```powershell
@@ -259,9 +259,9 @@ Templates are committed at [frontend/.env.example](frontend/.env.example) and [b
 - [PROMPTS.md](PROMPTS.md) — Verbatim AI intake system and user prompts
 - [GTM.md](GTM.md) — Go-to-market strategy (hypotheses only)
 - [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) — Illustrative unit economics & sensitivity model
-- [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) — Discovery script & 3 pending interview slots
+- [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) — 3 documented human interviews (metadata limitations noted) & discovery script
 - [LANDING_COPY.md](LANDING_COPY.md) — Exact landing page copy
-- [METRICS.md](METRICS.md) — Measurement plan & performance targets
+- [METRICS.md](METRICS.md) — Measurement plan & verified mobile Lighthouse results
 - [docs/DEPLOYMENT_AND_SETUP.md](docs/DEPLOYMENT_AND_SETUP.md) — Supabase SQL setup, RLS, Resend email, Render & Vercel deployment
 - [docs/PHASE1_SUMMARY.md](docs/PHASE1_SUMMARY.md) — Phase 1 foundation index
 - [REQUIREMENTS_CHECKLIST.md](REQUIREMENTS_CHECKLIST.md) — Earlier tracked checklist

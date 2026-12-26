@@ -1,6 +1,6 @@
 # Automated Tests — Meterline LLM Cost Optimizer
 
-Meterline includes **53 automated tests** (**35 backend Pytest** + **18 frontend Vitest/React Testing Library**), exceeding the required minimum of 8 (including 13 backend + 9 frontend cost-engine tests covering non-double-counting, 1 frontend workload-validation test, and 4 AI-intake validation/fallback tests).
+Meterline includes **55 automated tests** (**37 backend Pytest** + **18 frontend Vitest/React Testing Library**), exceeding the required minimum of 8 (including 13 backend + 9 frontend cost-engine tests covering non-double-counting, 1 frontend workload-validation test, and 6 AI-intake validation/payload/fallback tests).
 
 ## How to Run
 
@@ -35,7 +35,7 @@ All commands above match `.github/workflows/ci.yml`.
 
 ---
 
-## Backend Test Inventory (35 tests)
+## Backend Test Inventory (37 tests)
 
 ### [`backend/tests/test_cost_engine.py`](backend/tests/test_cost_engine.py) (13 tests)
 - `test_1_current_cost_calculation_exact_decimal`
@@ -52,7 +52,7 @@ All commands above match `.github/workflows/ci.yml`.
 - `test_multiple_workloads_and_meterline_cta_threshold`
 - `test_low_savings_honest_alert_cta`
 
-### [`backend/tests/test_ai_and_api.py`](backend/tests/test_ai_and_api.py) (8 tests)
+### [`backend/tests/test_ai_and_api.py`](backend/tests/test_ai_and_api.py) (10 tests)
 - `test_7_valid_ai_structured_json_acceptance`
 - `test_8_invalid_ai_structured_json_rejection`
 - `test_ai_intake_timeout_graceful_fallback`
@@ -61,6 +61,8 @@ All commands above match `.github/workflows/ci.yml`.
 - `test_public_report_strips_pii_and_renders_valid_og_png`
 - `test_api_endpoints_health_catalog_optimize_and_unconfigured_supabase`
 - `test_rate_limiter_blocks_excess_requests`
+- `test_ai_intake_openai_payload_uses_max_completion_tokens`
+- `test_ai_intake_http_status_error_logs_safely_without_secrets`
 
 ### [`backend/tests/test_phase3_security.py`](backend/tests/test_phase3_security.py) (9 tests)
 - `test_malformed_report_ids_rejected_with_404`

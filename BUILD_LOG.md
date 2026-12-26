@@ -70,6 +70,10 @@ This log records **actual work performed only**, aligned with the repository's r
 - **`57ee2f5`** — Optimized Google Fonts (`Inter` and `JetBrains Mono`) in `frontend/index.html` to load asynchronously via `rel="preload" as="style"` + `onload` with a `<noscript>` fallback.
 - **`4b1c409`** — Added the verified mobile Lighthouse audit screenshot (`docs/screenshots/lighthouse-mobile.png`: Performance `95`, Accessibility `100`, Best Practices `100`, SEO `92`).
 - Confirmed live `Meterline CI` green (`completed` / `success`) via GitHub Actions API on `4b1c409` ([Run #51980832534](https://github.com/ragapriya-dev/Llm-cost-optimizer/actions/runs/51980832534)) and the 4 preceding commits.
+- **`0ce1011`** — `docs: update final build log and Lighthouse metrics` (updated `BUILD_LOG.md` with Day 4 commits and updated `METRICS.md` with verified mobile Lighthouse scores).
+- **`014de25`** — `docs: document three customer interviews` (recorded 3 genuine human interviews in `CUSTOMER_CONVERSATIONS.md` with verbatim quotes, free-tier vs. paid API experience, and explicit `Not recorded`/`Unverified` metadata limitations; AI feedback excluded).
+- **`b1c2fe2`** — `fix(ai-intake): use max_completion_tokens and log upstream HTTP status safely` (replaced `max_tokens: 1200` with `max_completion_tokens: 1200`, omitted `temperature: 0` for `gpt-6-luna` compatibility, added secret-free `HTTPStatusError` logging, and added 2 pytest tests → **37 backend / 55 total tests**).
+- Verified live production state (`2026-12-27 00:14 +0530`): frontend HTTP `200`, Render `/api/health` reports `environment: "production"`, `supabase_configured: true` (`supabase_rpc`), `ai_intake_configured: true`, `email_configured: true`, live `POST /api/intake` returned `success: true` on `gpt-6-luna` (with all 8 inferred fields flagged), and `Meterline CI` passed on `b1c2fe2` ([Run #51989377101](https://github.com/ragapriya-dev/Llm-cost-optimizer/actions/runs/51989377101)) as well as `014de25` and `0ce1011`.
 
 **Learned:**
 - Frontend and backend production deployments need correct API base URLs and proxy/routing configuration so requests reach the backend instead of hitting the frontend host.
@@ -85,7 +89,7 @@ This log records **actual work performed only**, aligned with the repository's r
 - GitHub Actions CI runner compatibility with Python `3.12.8` and Node 20 deprecation warnings (`232448e`).
 - Automated browser screenshot capture was blocked because Chrome DevTools remote debugging (`DevToolsActivePort`) was unavailable; screenshots were captured manually and renamed from timestamp / double-extension (`calculator.png.png`) filenames before committing.
 
-**Tomorrow:** Pending — remaining open items are 3 genuine customer interviews (`CUSTOMER_CONVERSATIONS.md`), optional live `AI_API_KEY` / `RESEND_API_KEY` setup on Render, aligning live Render `ENVIRONMENT` (`development` vs. `production` in `backend/render.yaml`), and genuine commit activity on additional days toward the 5-day goal.
+**Tomorrow:** Pending — remaining open items are confirming live Resend inbox delivery (`email_status: "sent"`) and `public.leads` insertion end-to-end, unverified interview metadata (`CUSTOMER_CONVERSATIONS.md`), and genuine commit activity on additional days toward the 5-day goal.
 
 ## Day 5 — Pending (date not yet confirmed)
 

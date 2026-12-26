@@ -8,7 +8,7 @@
 | **Backend** | Python 3.12.8 (CI & Render), FastAPI, Pydantic v2, `httpx`, Pillow | Native `Decimal` arithmetic for exact financial calculations, strict request/response schema validation, async upstream calls for AI/Supabase/Resend, server-side PNG generation for dynamic Open Graph images, and clean OpenAPI generation in non-production environments. |
 | **Database** | Supabase PostgreSQL | Managed Postgres with Row Level Security (RLS) deny-all public policies on `reports`, `leads`, `price_alerts`, and `llm_daily_spend`, plus PL/pgSQL RPC functions (`FOR UPDATE` row locks) for atomic distributed spending cap enforcement. |
 | **AI Intake** | Configurable server-side LLM (`openai_compatible` or `anthropic`) | Keeps API keys strictly server-side, allows swapping provider/model via environment variables without code changes, enforces structured JSON validation, and isolates AI strictly to *extraction* (never arithmetic). |
-| **Testing & CI** | Pytest, Vitest, React Testing Library, Ruff, ESLint | Fast, deterministic unit/integration coverage (53 tests: 35 backend, 18 frontend) plus Ruff, ESLint, and TypeScript `tsc --noEmit` in GitHub Actions (`.github/workflows/ci.yml`). |
+| **Testing & CI** | Pytest, Vitest, React Testing Library, Ruff, ESLint | Fast, deterministic unit/integration coverage (55 tests: 37 backend, 18 frontend) plus Ruff, ESLint, and TypeScript `tsc --noEmit` in GitHub Actions (`.github/workflows/ci.yml`). |
 | **Deployment** | Vercel (frontend), Render (backend), Supabase (DB) | Zero-ops separation matching static SPA delivery (with Vercel `/api/:path*` external rewrite to Render), Python ASGI API hosting, and managed Postgres. |
 
 ## 2. Deterministic Optimization Sequence (Zero Double-Counting)
