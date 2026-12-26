@@ -5,11 +5,11 @@
 | Layer | Technology | Rationale |
 | --- | --- | --- |
 | **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, React Router v7, Recharts, Lucide | Fast HMR and lean production bundles (`manualChunks` for charts/router + route-level `React.lazy`), strict compile-time safety matching backend Pydantic contracts, accessible component styling without heavy UI kit bloat. |
-| **Backend** | Python 3.13, FastAPI, Pydantic v2, `httpx`, Pillow | Native `Decimal` arithmetic for exact financial calculations, strict request/response schema validation, async upstream calls for AI/Supabase/Resend, server-side PNG generation for dynamic Open Graph images, and clean OpenAPI generation in non-production environments. |
-| **Database** | Supabase PostgreSQL | Managed Postgres with Row Level Security (RLS) to strictly block public access to `leads`, `price_alerts`, and `llm_daily_spend`, plus PL/pgSQL RPC functions (`FOR UPDATE` row locks) for atomic distributed spending cap enforcement. |
+| **Backend** | Python 3.12.8 (CI & Render), FastAPI, Pydantic v2, `httpx`, Pillow | Native `Decimal` arithmetic for exact financial calculations, strict request/response schema validation, async upstream calls for AI/Supabase/Resend, server-side PNG generation for dynamic Open Graph images, and clean OpenAPI generation in non-production environments. |
+| **Database** | Supabase PostgreSQL | Managed Postgres with Row Level Security (RLS) deny-all public policies on `reports`, `leads`, `price_alerts`, and `llm_daily_spend`, plus PL/pgSQL RPC functions (`FOR UPDATE` row locks) for atomic distributed spending cap enforcement. |
 | **AI Intake** | Configurable server-side LLM (`openai_compatible` or `anthropic`) | Keeps API keys strictly server-side, allows swapping provider/model via environment variables without code changes, enforces structured JSON validation, and isolates AI strictly to *extraction* (never arithmetic). |
-| **Testing** | Pytest + Vitest + React Testing Library | Fast, deterministic unit/integration coverage for pricing math, concurrency cap, JSON validation, API contracts, and UI workflows. |
-| **Deployment** | Vercel (frontend), Render (backend), Supabase (DB) | Zero-ops separation matching static SPA delivery, Python ASGI API hosting, and managed Postgres. |
+| **Testing & CI** | Pytest, Vitest, React Testing Library, Ruff, ESLint | Fast, deterministic unit/integration coverage (53 tests: 35 backend, 18 frontend) plus Ruff, ESLint, and TypeScript `tsc --noEmit` in GitHub Actions (`.github/workflows/ci.yml`). |
+| **Deployment** | Vercel (frontend), Render (backend), Supabase (DB) | Zero-ops separation matching static SPA delivery (with Vercel `/api/:path*` external rewrite to Render), Python ASGI API hosting, and managed Postgres. |
 
 ## 2. Deterministic Optimization Sequence (Zero Double-Counting)
 
@@ -55,9 +55,9 @@ Verified by `test_concurrent_daily_spend_cap_cannot_be_bypassed`: 50 simultaneou
 - **Zero secrets in frontend**: All LLM, Supabase `service_role`, and Resend keys live strictly in the FastAPI backend.
 - **PII isolation**:
   - `reports.public_snapshot` stores *only* workload definitions, models, volumes, and savings numbers—never `email`, `company_name`, `role`, or `monthly_spend_band`.
-  - `leads`, `price_alerts`, and `llm_daily_spend` have RLS enabled with explicit deny-all public policies.
+  - `reports`, `leads`, `price_alerts`, and `llm_daily_spend` all have RLS enabled with explicit deny-all public policies.
   - Report IDs use `secrets.token_urlsafe(16)` (128 bits of entropy).
-- **Abuse controls**: Sliding-window per-IP rate limiting on AI intake (per-minute and per-day), lead capture, reports, and alerts; 2,000-character AI input limit; honeypot field on lead/alert forms; strict Pydantic validation; safe global exception handler (no stack trace leaks); security headers (`nosniff`, `DENY`, `strict-origin-when-cross-origin`).
+- **Abuse controls**: Sliding-window per-IP rate limiting on AI intake (per-minute and per-day), lead capture, reports, and alerts; `256 KB` request body limit (`413`); 2,000-character AI input limit; strict `rpt_` report ID regex validation; honeypot field on lead/alert forms; strict Pydantic validation; safe global exception handler (no stack trace leaks); security headers (`nosniff`, `DENY`, `strict-origin-when-cross-origin`).
 - **Dynamic Social Previews**:
   - `/api/reports/{report_id}/og.png` generates a 1200×630 PNG card via Pillow displaying savings and workload count only.
   - `/share/{report_id}` serves crawler-friendly HTML containing `og:*` and `twitter:*` meta tags pointing to the dynamic PNG and redirects browsers straight to `/report/{report_id}`.

@@ -1,25 +1,41 @@
 # Automated Tests — Meterline LLM Cost Optimizer
 
-Meterline includes **51 automated tests** (**34 backend Pytest** + **17 frontend Vitest/React Testing Library**), exceeding the required minimum of 8 (including 23 cost-engine tests and 4+ AI validation/fallback tests).
+Meterline includes **53 automated tests** (**35 backend Pytest** + **18 frontend Vitest/React Testing Library**), exceeding the required minimum of 8 (including 13 backend + 9 frontend cost-engine tests covering non-double-counting, 1 frontend workload-validation test, and 4 AI-intake validation/fallback tests).
 
 ## How to Run
 
-### Backend (`pytest`)
+### Backend (`pytest` + `ruff`)
+
+**Windows (PowerShell):**
 ```powershell
 cd backend
+.\.venv\Scripts\ruff.exe check app tests
 .\.venv\Scripts\pytest.exe tests app/tests -v
 ```
 
-### Frontend (`vitest` + React Testing Library)
-```powershell
+**macOS / Linux (bash/zsh):**
+```bash
+cd backend
+ruff check app tests
+pytest tests app/tests -v
+```
+
+### Frontend (`eslint` + `tsc` + `vitest` + `vite build`)
+
+**Windows (PowerShell) and macOS / Linux (bash/zsh):**
+```bash
 cd frontend
+npm run lint
+npm run typecheck
 npm test
 npm run build
 ```
 
+All commands above match `.github/workflows/ci.yml`.
+
 ---
 
-## Backend Test Inventory (34 tests)
+## Backend Test Inventory (35 tests)
 
 ### [`backend/tests/test_cost_engine.py`](backend/tests/test_cost_engine.py) (13 tests)
 - `test_1_current_cost_calculation_exact_decimal`
@@ -46,7 +62,7 @@ npm run build
 - `test_api_endpoints_health_catalog_optimize_and_unconfigured_supabase`
 - `test_rate_limiter_blocks_excess_requests`
 
-### [`backend/tests/test_phase3_security.py`](backend/tests/test_phase3_security.py) (8 tests)
+### [`backend/tests/test_phase3_security.py`](backend/tests/test_phase3_security.py) (9 tests)
 - `test_malformed_report_ids_rejected_with_404`
 - `test_oversized_request_body_rejected_with_413`
 - `test_lead_capture_recomputes_server_side_and_strips_pii_from_public_report`
@@ -55,6 +71,7 @@ npm run build
 - `test_missing_report_returns_404`
 - `test_resend_email_service_handles_unconfigured_sent_and_failure`
 - `test_invalid_email_rejected_by_server`
+- `test_share_url_uses_stable_production_domain`
 
 ### [`backend/app/tests/test_health.py`](backend/app/tests/test_health.py) (5 tests)
 - `test_health_endpoint_returns_ok_and_metadata`
@@ -65,13 +82,28 @@ npm run build
 
 ---
 
-## Frontend Test Inventory (17 tests)
+## Frontend Test Inventory (18 tests)
 
 ### [`frontend/src/__tests__/costEngine.test.ts`](frontend/src/__tests__/costEngine.test.ts) (10 tests)
-- Exact baseline calculation, model downgrade + top-3 sorting, caching prefix minimums, partial batch + DeepSeek unavailable, routing vs. frontier code gen, non-double-counting + separate 20% Meterline committed capacity, Groq non-stacking, long-context multiplier + unavailable `null` pricing, empty/zero workloads, and strict validation (empty label, negative, fractional, very large caps, context overflow).
+- `calculates exact current monthly cost from official rates`
+- `calculates model downgrade savings respecting quality tier`
+- `applies prompt caching only when prefix clears provider minimum tokens`
+- `applies batch discounts strictly to eligible share and returns $0 when unavailable`
+- `applies conservative routing for chat and disables it for frontier code generation`
+- `never double-counts optimization levers and keeps Meterline 20% separate`
+- `selects only ONE lever on non-stacking Groq models`
+- `applies long-context multipliers and handles unavailable pricing as null`
+- `handles empty workload list and zero usage safely`
+- `validates empty labels, negative/fractional/huge inputs, and context overflow`
 
 ### [`frontend/src/__tests__/landing.test.tsx`](frontend/src/__tests__/landing.test.tsx) (2 tests)
-- Hero headline, illustrative preview labeling, 4 core benefit headings, and CTA navigation to `/analyze`.
+- `renders hero headline, illustrative preview label, and core sections`
+- `navigates from landing page CTA to /analyze`
 
-### [`frontend/src/__tests__/meterline.test.tsx`](frontend/src/__tests__/meterline.test.tsx) (5 tests)
-- Numeric validation, add/remove + `localStorage` persistence, AI inferred badges on `/review`, high-savings (`>$1,000/mo`) vs. low-savings (`<$50/mo`) Results states, and PII-free `/report/:reportId` rendering.
+### [`frontend/src/__tests__/meterline.test.tsx`](frontend/src/__tests__/meterline.test.tsx) (6 tests)
+- `validates negative tokens and out-of-range percentages`
+- `adds/removes workloads and persists draft across remount via localStorage`
+- `displays AI inferred badges on Review page before calculation`
+- `shows Meterline CTA when savings exceed $1,000/mo and price alert when under $50/mo`
+- `renders public shareable report without any private lead fields`
+- `clears previous draft, AI notes, and results when clicking Run Your Own Audit`

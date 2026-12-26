@@ -13,7 +13,7 @@ services:
       - key: TRUST_PROXY
         value: "true"
       - key: PYTHON_VERSION
-        value: "3.13.3"
+        value: "3.12.8"
       - key: FRONTEND_URL
         sync: false
       - key: PUBLIC_API_URL
