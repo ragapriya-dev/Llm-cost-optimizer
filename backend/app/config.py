@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     environment: Literal["development", "staging", "production", "test"] = "development"
     frontend_url: str = "http://localhost:5173"
     public_api_url: str = "http://localhost:8000"
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,https://llm-cost-optimizer-mz9s6cs4d-campus-swap3.vercel.app"
 
     # Server-side AI intake configuration
     ai_provider: Literal["openai_compatible", "anthropic"] = "openai_compatible"
